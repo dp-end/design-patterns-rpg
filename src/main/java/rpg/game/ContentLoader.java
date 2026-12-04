@@ -13,6 +13,7 @@ import rpg.flyweight.EnemyTypeFactory;
 import rpg.prototype.PrototypeRegistry;
 import rpg.world.Dungeon;
 import rpg.world.Room;
+import rpg.world.SpawnPoint;
 
 /**
  * Creates the game content: the prototype templates and the rooms.
@@ -55,9 +56,60 @@ public final class ContentLoader {
                 3, 10, 0.5, 30, false, 1.2, 0.9));
     }
 
+    // Spawn positions near the edges of the 960x640 window. The player starts in the centre.
+    private static final int LEFT = 80;
+    private static final int RIGHT = GamePanel.WIDTH - 80;
+    private static final int TOP = 80;
+    private static final int BOTTOM = GamePanel.HEIGHT - 80;
+    private static final int MID_X = GamePanel.WIDTH / 2;
+    private static final int MID_Y = GamePanel.HEIGHT / 2;
+
+    /** Builds the five rooms of the Rooms table in docs/game-rules.md. The last one is the boss room. */
     public static Dungeon buildDungeon() {
         List<Room> rooms = new ArrayList<>();
-        // TODO(core): add the 5 rooms of the room plan. The last one is the boss room.
+
+        // Room 1: 4 grunt, one in each corner.
+        rooms.add(new Room(List.of(
+                new SpawnPoint("grunt", LEFT, TOP),
+                new SpawnPoint("grunt", RIGHT, TOP),
+                new SpawnPoint("grunt", LEFT, BOTTOM),
+                new SpawnPoint("grunt", RIGHT, BOTTOM)),
+                "shotgun", false));
+
+        // Room 2: 3 grunt, 2 shooter.
+        rooms.add(new Room(List.of(
+                new SpawnPoint("grunt", LEFT, TOP),
+                new SpawnPoint("grunt", RIGHT, TOP),
+                new SpawnPoint("grunt", MID_X, BOTTOM),
+                new SpawnPoint("shooter", LEFT, BOTTOM),
+                new SpawnPoint("shooter", RIGHT, BOTTOM)),
+                "rifle", false));
+
+        // Room 3: 2 brute, 3 shooter.
+        rooms.add(new Room(List.of(
+                new SpawnPoint("brute", LEFT, MID_Y),
+                new SpawnPoint("brute", RIGHT, MID_Y),
+                new SpawnPoint("shooter", LEFT, TOP),
+                new SpawnPoint("shooter", RIGHT, TOP),
+                new SpawnPoint("shooter", MID_X, BOTTOM)),
+                "cannon", false));
+
+        // Room 4: 3 grunt, 2 brute, 2 shooter.
+        rooms.add(new Room(List.of(
+                new SpawnPoint("grunt", LEFT, TOP),
+                new SpawnPoint("grunt", RIGHT, TOP),
+                new SpawnPoint("grunt", MID_X, BOTTOM),
+                new SpawnPoint("brute", LEFT, BOTTOM),
+                new SpawnPoint("brute", RIGHT, BOTTOM),
+                new SpawnPoint("shooter", LEFT, MID_Y),
+                new SpawnPoint("shooter", RIGHT, MID_Y)),
+                "blaster", false));
+
+        // Room 5: the boss, at the top centre. No weapon on the floor.
+        rooms.add(new Room(List.of(
+                new SpawnPoint("warden", MID_X, TOP)),
+                null, true));
+
         return new Dungeon(rooms);
     }
 }
