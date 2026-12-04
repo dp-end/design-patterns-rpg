@@ -29,13 +29,16 @@ Room 5 is the boss room. Killing the boss wins the game; reaching 0 HP loses it.
 The held weapon changes the player's stats: damage multiplier and move speed are multiplied by the
 weapon's modifiers. Buffs stay when the weapon changes.
 
-| Weapon | Found in | Damage modifier | Speed modifier | Ammo | Bullets per shot | Bullet type |
-|---|---|---|---|---|---|---|
-| Pistol | Start | x1.0 | x1.0 | infinite | 1 | pistol |
-| Shotgun | Room 1 | x0.9 | x0.95 | 24 | 5 (spread) | pellet |
-| Rifle | Room 2 | x1.1 | x1.0 | 60 | 1 (fast) | rifle |
-| Cannon | Room 3 | x1.5 | x0.75 | 10 | 1 (slow, big) | cannon |
-| Blaster | Room 4 | x1.2 | x0.9 | 30 | 3 (burst) | blaster |
+| Weapon | Found in | Damage modifier | Speed modifier | Ammo | Bullets per shot | Spread | Cooldown | Bullet type |
+|---|---|---|---|---|---|---|---|---|
+| Pistol | Start | x1.0 | x1.0 | infinite | 1 | 0° | 0.35 s | pistol |
+| Shotgun | Room 1 | x0.9 | x0.95 | 24 | 5 (spread) | 30° | 0.8 s | pellet |
+| Rifle | Room 2 | x1.1 | x1.0 | 60 | 1 (fast) | 0° | 0.12 s | rifle |
+| Cannon | Room 3 | x1.5 | x0.75 | 10 | 1 (slow, big) | 0° | 1.2 s | cannon |
+| Blaster | Room 4 | x1.2 | x0.9 | 30 | 3 (burst) | 10° | 0.5 s | blaster |
+
+Cooldown is the time between two shots. Spread is the total angle the bullets of one shot are
+spread over.
 
 ## Bullet types (Flyweight)
 
