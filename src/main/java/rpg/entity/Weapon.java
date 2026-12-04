@@ -71,9 +71,10 @@ public class Weapon implements Prototype<Weapon> {
 
     @Override
     public Weapon copy() {
-        // TODO(prototype): new Weapon with the same settings and full ammo.
-        //   bulletType (Flyweight) is shared, not copied.
-        throw new UnsupportedOperationException("TODO: Weapon.copy");
+        // bulletType is the shared Flyweight: pass the same object, do not copy it.
+        // The constructor fills ammo, so every copy has its own full magazine.
+        return new Weapon(name, bulletType, bulletsPerShot, spreadDegrees, cooldown,
+                maxAmmo, infiniteAmmo, damageModifier, speedModifier);
     }
 
     public String getName() { return name; }

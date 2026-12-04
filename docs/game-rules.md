@@ -54,12 +54,12 @@ Example: Cannon with one Damage buff: 30 x 1.5 x 1.3 = 58.
 
 ## Enemy types (Flyweight)
 
-| Name | HP | Contact damage | Speed (px/s) | Attack range (px) | Can flee | Behaviour |
-|---|---|---|---|---|---|---|
-| grunt | 30 | 10 | 110 | 40 | No | Runs at the player and hits on contact |
-| shooter | 20 | 6 | 80 | 250 | Yes | Shoots from a distance |
-| brute | 80 | 20 | 60 | 50 | No | Slow, hits hard |
-| warden (boss) | 400 | 15 | 70 | whole room | No | Three phases |
+| Name | HP | Contact damage | Speed (px/s) | Size (px) | Attack range (px) | Can flee | Behaviour |
+|---|---|---|---|---|---|---|---|
+| grunt | 30 | 10 | 110 | 24 | 40 | No | Runs at the player and hits on contact |
+| shooter | 20 | 6 | 80 | 22 | 250 | Yes | Shoots from a distance |
+| brute | 80 | 20 | 60 | 36 | 50 | No | Slow, hits hard |
+| warden (boss) | 400 | 15 | 70 | 64 | whole room (2000) | No | Three phases |
 
 ## Enemy behaviour (State)
 
