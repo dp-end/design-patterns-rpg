@@ -77,9 +77,10 @@ public class Enemy implements Prototype<Enemy> {
 
     @Override
     public Enemy copy() {
-        // TODO(prototype): new Enemy with the same type (shared, not copied), full hp,
-        //   the same starting state and fresh timers. States hold no data, so sharing them is safe.
-        throw new UnsupportedOperationException("TODO: Enemy.copy");
+        // type is the shared Flyweight: pass the same object, do not copy it.
+        // The constructor fills hp and starts with fresh timers and hasFled = false.
+        // States hold no data, so the copy can share the template's state object.
+        return new Enemy(type, x, y, state);
     }
 
     public void setPosition(double x, double y) {
