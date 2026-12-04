@@ -1,0 +1,73 @@
+package rpg.game;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
+import rpg.entity.Bullet;
+import rpg.entity.Enemy;
+import rpg.entity.Player;
+import rpg.entity.Weapon;
+import rpg.prototype.PrototypeRegistry;
+import rpg.stats.BuffType;
+import rpg.world.Dungeon;
+
+/** Holds the whole game state and runs one update step per frame. */
+public class Game {
+
+    private final InputHandler input;
+    private final PrototypeRegistry<Enemy> enemyRegistry = new PrototypeRegistry<>();
+    private final PrototypeRegistry<Weapon> weaponRegistry = new PrototypeRegistry<>();
+    private final RewardSystem rewardSystem = new RewardSystem(new Random());
+    private final List<Bullet> bullets = new ArrayList<>();
+    private final Dungeon dungeon;
+    private final Player player;
+    private List<BuffType> buffOffer = new ArrayList<>();
+    private GameScreen screen = GameScreen.PLAYING;
+
+    public Game(InputHandler input) {
+        this.input = input;
+        ContentLoader.registerEnemies(enemyRegistry);
+        ContentLoader.registerWeapons(weaponRegistry);
+        this.dungeon = ContentLoader.buildDungeon();
+        // TODO(core): sidearm = weaponRegistry.create("pistol") once PrototypeRegistry works,
+        //   then call dungeon.currentRoom().enter(enemyRegistry, weaponRegistry).
+        this.player = new Player(GamePanel.WIDTH / 2.0, GamePanel.HEIGHT / 2.0, null);
+    }
+
+    /** One frame. dt = seconds since the last frame. */
+    public void update(double dt) {
+        // TODO(core): only while PLAYING:
+        //   move the player with WASD, shoot towards the mouse while firing,
+        //   add the room's enemy bullets, update all bullets, handleCollisions(),
+        //   and call onRoomCleared() when the current room becomes cleared.
+        throw new UnsupportedOperationException("TODO: Game.update");
+    }
+
+    /** Called from the buff selection screen with 0, 1 or 2. */
+    public void chooseBuff(int index) {
+        // TODO(decorator): player.addBuff(buffOffer.get(index)), then dungeon.advance(),
+        //   enter the new room and go back to PLAYING.
+        throw new UnsupportedOperationException("TODO: Game.chooseBuff");
+    }
+
+    private void handleCollisions() {
+        // TODO(core): player bullets vs enemies, enemy bullets vs player, enemy contact vs player,
+        //   player vs weapon pickup (player.equip + room.removeWeaponPickup()).
+        //   Remove dead bullets. GAME_OVER when the player is dead.
+        throw new UnsupportedOperationException("TODO: Game.handleCollisions");
+    }
+
+    private void onRoomCleared() {
+        // TODO(core): after the boss room -> VICTORY. Otherwise rewardSystem.rollRewards(player),
+        //   buffOffer = rewardSystem.offerBuffs(), screen = BUFF_SELECTION.
+        throw new UnsupportedOperationException("TODO: Game.onRoomCleared");
+    }
+
+    public Player getPlayer() { return player; }
+    public Dungeon getDungeon() { return dungeon; }
+    public List<Bullet> getBullets() { return Collections.unmodifiableList(bullets); }
+    public List<BuffType> getBuffOffer() { return Collections.unmodifiableList(buffOffer); }
+    public GameScreen getScreen() { return screen; }
+}
