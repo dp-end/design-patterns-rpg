@@ -17,14 +17,18 @@ public class PrototypeRegistry<T extends Prototype<T>> {
 
     /** Stores a template under a key, e.g. "grunt" or "shotgun". */
     public void register(String key, T prototype) {
-        // TODO(prototype): store the template.
-        throw new UnsupportedOperationException("TODO: PrototypeRegistry.register");
+        prototypes.put(key, prototype);
     }
 
-    /** Returns a copy of the template with this key. */
+    /**
+     * Returns a copy of the template with this key. The template itself is never
+     * handed out, so changing a copy (moving it, damaging it) cannot change the template.
+     */
     public T create(String key) {
-        // TODO(prototype): find the template and return template.copy().
-        //   Unknown key -> IllegalArgumentException.
-        throw new UnsupportedOperationException("TODO: PrototypeRegistry.create");
+        T template = prototypes.get(key);
+        if (template == null) {
+            throw new IllegalArgumentException("Unknown prototype: " + key);
+        }
+        return template.copy();
     }
 }
