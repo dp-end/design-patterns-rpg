@@ -63,6 +63,18 @@ Each TODO is tagged with its area: `TODO(flyweight)`, `TODO(prototype)`, `TODO(d
 grep -rn "TODO(" src
 ```
 
+## Workflow
+
+`main` is protected: nobody pushes to it directly.
+
+1. Pull the latest `main`: `git checkout main && git pull`
+2. Create a branch for your task: `git checkout -b feature/<short-name>` (e.g. `feature/flyweight-factories`)
+3. Commit your work and push the branch: `git push -u origin feature/<short-name>`
+4. Open a pull request into `main` on GitHub.
+5. The repository owner reviews it; after approval it is merged.
+
+Make sure `mvn package` succeeds before opening a pull request.
+
 ## Team
 
 To be filled in.
