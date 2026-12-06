@@ -2,6 +2,7 @@ package rpg.entity;
 
 import java.util.List;
 
+import rpg.game.GamePanel;
 import rpg.stats.BuffType;
 import rpg.stats.CharacterStats;
 import rpg.stats.Stats;
@@ -34,8 +35,19 @@ public class Player {
 
     /** Moves in direction (dirX, dirY), each -1, 0 or 1. dt = seconds since the last frame. */
     public void move(double dirX, double dirY, double dt) {
-        // TODO(core): speed = stats.moveSpeed(); keep the player inside the room.
-        throw new UnsupportedOperationException("TODO: Player.move");
+        double length = Math.sqrt(dirX * dirX + dirY * dirY);
+        if (length == 0) {
+            return; // no key pressed
+        }
+        // Normalise the direction so moving diagonally is not faster than moving straight.
+        double speed = stats.moveSpeed();
+        x += dirX / length * speed * dt;
+        y += dirY / length * speed * dt;
+
+        // (x, y) is the centre, so keep half the player's size away from the window edges.
+        double half = SIZE / 2.0;
+        x = Math.max(half, Math.min(GamePanel.WIDTH - half, x));
+        y = Math.max(half, Math.min(GamePanel.HEIGHT - half, y));
     }
 
     /** Picks up a new weapon. Buffs stay because only the innermost object changes. */
@@ -49,14 +61,17 @@ public class Player {
         stats = type.wrap(stats);
     }
 
+    /** Restores hp, never above the max HP of the buff chain. */
     public void heal(int amount) {
-        // TODO(core): hp + amount, never above stats.maxHp().
-        throw new UnsupportedOperationException("TODO: Player.heal");
+        hp = Math.min(stats.maxHp(), hp + amount);
     }
 
+    /** Gives ammo to the picked-up weapon. Does nothing while only the pistol is held. */
     public void addAmmo(int amount) {
-        // TODO(core): give ammo to the current weapon.
-        throw new UnsupportedOperationException("TODO: Player.addAmmo");
+        Weapon held = baseStats.getWeapon();
+        if (held != null) {
+            held.addAmmo(amount); // the pistol ignores it: infinite ammo
+        }
     }
 
     /** Fires the current weapon; falls back to the sidearm when it is out of ammo. */
@@ -66,8 +81,7 @@ public class Player {
     }
 
     public void takeDamage(int amount) {
-        // TODO(core): hp - amount, never below 0.
-        throw new UnsupportedOperationException("TODO: Player.takeDamage");
+        hp = Math.max(0, hp - amount);
     }
 
     /** The weapon that will fire: the picked-up weapon, or the sidearm when it has no ammo. */
