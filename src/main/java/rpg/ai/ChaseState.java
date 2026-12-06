@@ -10,10 +10,16 @@ public class ChaseState implements EnemyState {
 
     @Override
     public void update(Enemy enemy, Player player, double dt) {
-        // TODO(state): enemy.moveToward(player).
-        //   low HP and type.canFlee() and not hasFled -> FleeState (call enemy.markFled()).
-        //   distance <= type.getAttackRange() -> AttackState.
-        throw new UnsupportedOperationException("TODO: ChaseState.update");
+        enemy.moveToward(player.getX(), player.getY(), dt);
+
+        if (enemy.hpRatio() < Enemy.LOW_HP_RATIO
+                && enemy.getType().canFlee()
+                && !enemy.hasFled()) {
+            enemy.markFled();
+            enemy.setState(new FleeState());
+        } else if (enemy.distanceTo(player) <= enemy.getType().getAttackRange()) {
+            enemy.setState(new AttackState());
+        }
     }
 
     @Override
