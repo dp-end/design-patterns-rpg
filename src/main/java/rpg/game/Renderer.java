@@ -10,8 +10,11 @@ import java.awt.Stroke;
 import rpg.entity.Bullet;
 import rpg.entity.Enemy;
 import rpg.entity.Player;
+import rpg.entity.Weapon;
 import rpg.flyweight.BulletType;
+import rpg.flyweight.BulletTypeFactory;
 import rpg.flyweight.EnemyType;
+import rpg.flyweight.EnemyTypeFactory;
 import rpg.world.Dungeon;
 import rpg.world.Room;
 import rpg.world.WeaponPickup;
@@ -28,6 +31,12 @@ public class Renderer {
     private static final Color DOOR_OPEN_COLOR = new Color(76, 175, 80);
     private static final Color PICKUP_COLOR = new Color(255, 213, 79);
     private static final Color PLAYER_COLOR = new Color(66, 165, 245);
+    private static final Color HUD_BG = new Color(0, 0, 0, 120);
+    private static final Color HP_BAR_BG = new Color(70, 30, 30);
+    private static final Color HP_BAR_FILL = new Color(229, 57, 53);
+    private static final Color END_SCREEN_OVERLAY = new Color(0, 0, 0, 185);
+    private static final Color GAME_OVER_COLOR = new Color(239, 83, 80);
+    private static final Color VICTORY_COLOR = new Color(102, 187, 106);
     private static final int WALL_THICKNESS = 6;
     private static final int DOOR_WIDTH = 80;
 
@@ -47,10 +56,14 @@ public class Renderer {
         }
         drawPlayer(g, game.getPlayer());
         drawBullets(g, game);
+        drawHud(g, game);
 
-        // TODO(core): HUD: hp, weapon and ammo, stats.describe(),
-        //   EnemyTypeFactory.count() and BulletTypeFactory.count() for the Flyweight demo.
         // TODO(decorator): when game.getScreen() == BUFF_SELECTION, draw the three buff choices.
+        if (game.getScreen() == GameScreen.GAME_OVER) {
+            drawEndBanner(g, "GAME OVER", "You fell in the dungeon.", GAME_OVER_COLOR);
+        } else if (game.getScreen() == GameScreen.VICTORY) {
+            drawEndBanner(g, "VICTORY!", "All rooms cleared - the Warden is defeated!", VICTORY_COLOR);
+        }
     }
 
     private void drawRoomBorder(Graphics2D g, Room room) {
@@ -134,5 +147,107 @@ public class Renderer {
             g.setColor(type.getColor());
             g.fillOval(left, top, radius * 2, radius * 2);
         }
+    }
+
+    private void drawHud(Graphics2D g, Game game) {
+        Font oldFont = g.getFont();
+        Player player = game.getPlayer();
+        Dungeon dungeon = game.getDungeon();
+
+        int maxHp = Math.max(1, player.getStats().maxHp());
+        int hp = player.getHp();
+        int barWidth = 110;
+        int filledWidth = (int) Math.round(barWidth * Math.max(0.0, Math.min(1.0, (double) hp / maxHp)));
+
+        Weapon weapon = player.currentWeapon();
+        String weaponText;
+        if (weapon == null) {
+            weaponText = "Weapon: none";
+        } else if (weapon.isInfiniteAmmo()) {
+            weaponText = "Weapon: " + weapon.getName() + " (\u221E)";
+        } else {
+            weaponText = "Weapon: " + weapon.getName() + " (" + weapon.getAmmo() + "/" + weapon.getMaxAmmo() + ")";
+        }
+
+        String hpText = "HP: " + hp + "/" + maxHp;
+        Font topFont = oldFont.deriveFont(Font.BOLD, 13f);
+        g.setFont(topFont);
+        int hpTextWidth = g.getFontMetrics().stringWidth(hpText);
+        Font weaponFont = oldFont.deriveFont(Font.PLAIN, 13f);
+        g.setFont(weaponFont);
+        int weaponTextWidth = g.getFontMetrics().stringWidth(weaponText);
+
+        int topLeftWidth = 10 + barWidth + 8 + hpTextWidth + 14 + weaponTextWidth + 12;
+        g.setColor(HUD_BG);
+        g.fillRoundRect(12, 10, topLeftWidth, 28, 8, 8);
+
+        g.setColor(HP_BAR_BG);
+        g.fillRect(22, 17, barWidth, 14);
+        g.setColor(HP_BAR_FILL);
+        g.fillRect(22, 17, filledWidth, 14);
+        g.setColor(Color.WHITE);
+        g.drawRect(22, 17, barWidth, 14);
+
+        g.setFont(topFont);
+        int hpTextX = 22 + barWidth + 8;
+        g.drawString(hpText, hpTextX, 29);
+
+        g.setFont(weaponFont);
+        g.setColor(Color.LIGHT_GRAY);
+        int dividerX = hpTextX + hpTextWidth + 7;
+        g.drawLine(dividerX, 16, dividerX, 32);
+        g.setColor(Color.WHITE);
+        g.drawString(weaponText, dividerX + 7, 29);
+
+        String roomText = (dungeon.getRoomCount() > 0)
+                ? "Room " + (dungeon.getCurrentIndex() + 1) + "/" + dungeon.getRoomCount()
+                : "Room 0/0";
+        g.setFont(oldFont.deriveFont(Font.BOLD, 15f));
+        int roomTextWidth = g.getFontMetrics().stringWidth(roomText);
+        g.setColor(HUD_BG);
+        g.fillRoundRect(GamePanel.WIDTH - roomTextWidth - 32, 10, roomTextWidth + 20, 28, 8, 8);
+        g.setColor(Color.WHITE);
+        g.drawString(roomText, GamePanel.WIDTH - roomTextWidth - 22, 29);
+
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 12f));
+        String buffsText = "Buffs: " + player.getStats().describe();
+        int buffsWidth = g.getFontMetrics().stringWidth(buffsText);
+        g.setColor(HUD_BG);
+        g.fillRoundRect(12, GamePanel.HEIGHT - 32, buffsWidth + 18, 22, 6, 6);
+        g.setColor(Color.LIGHT_GRAY);
+        g.drawString(buffsText, 21, GamePanel.HEIGHT - 17);
+
+        String flyweightText = "Flyweights - EnemyType: " + EnemyTypeFactory.count()
+                + ", BulletType: " + BulletTypeFactory.count()
+                + " | Active bullets: " + game.getBullets().size();
+        int fwWidth = g.getFontMetrics().stringWidth(flyweightText);
+        g.setColor(HUD_BG);
+        g.fillRoundRect(GamePanel.WIDTH - fwWidth - 30, GamePanel.HEIGHT - 32, fwWidth + 18, 22, 6, 6);
+        g.setColor(Color.LIGHT_GRAY);
+        g.drawString(flyweightText, GamePanel.WIDTH - fwWidth - 21, GamePanel.HEIGHT - 17);
+
+        g.setFont(oldFont);
+    }
+
+    private void drawEndBanner(Graphics2D g, String title, String subtitle, Color titleColor) {
+        Font oldFont = g.getFont();
+
+        g.setColor(END_SCREEN_OVERLAY);
+        g.fillRect(0, 0, GamePanel.WIDTH, GamePanel.HEIGHT);
+
+        g.setFont(oldFont.deriveFont(Font.BOLD, 44f));
+        g.setColor(titleColor);
+        drawCenteredBannerLine(g, title, GamePanel.HEIGHT / 2 - 15);
+
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 18f));
+        g.setColor(Color.LIGHT_GRAY);
+        drawCenteredBannerLine(g, subtitle, GamePanel.HEIGHT / 2 + 25);
+
+        g.setFont(oldFont);
+    }
+
+    private void drawCenteredBannerLine(Graphics2D g, String text, int y) {
+        int width = g.getFontMetrics().stringWidth(text);
+        g.drawString(text, (GamePanel.WIDTH - width) / 2, y);
     }
 }
