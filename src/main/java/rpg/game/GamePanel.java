@@ -35,8 +35,22 @@ public class GamePanel extends JPanel implements Runnable {
 
     @Override
     public void run() {
-        // TODO(core): loop until the window closes: dt = seconds since the last frame,
-        //   game.update(dt), repaint(), sleep about 16 ms (about 60 frames per second).
+        long lastTime = System.nanoTime();
+        while (!Thread.currentThread().isInterrupted()) {
+            long now = System.nanoTime();
+            double dt = (now - lastTime) / 1_000_000_000.0;
+            lastTime = now;
+
+            game.update(dt);
+            repaint();
+
+            try {
+                Thread.sleep(16);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
     }
 
     @Override
