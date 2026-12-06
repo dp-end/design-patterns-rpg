@@ -39,8 +39,15 @@ public class Room {
 
     /** Updates every enemy and returns the bullets they fired this frame. */
     public List<Bullet> update(Player player, double dt) {
-        // TODO(state): enemy.update(player, dt) for each enemy; collect their bullets; remove dead enemies.
-        throw new UnsupportedOperationException("TODO: Room.update");
+        List<Bullet> firedBullets = new ArrayList<>();
+        for (Enemy enemy : enemies) {
+            if (!enemy.isDead()) {
+                enemy.update(player, dt);
+                firedBullets.addAll(enemy.takeFiredBullets());
+            }
+        }
+        enemies.removeIf(Enemy::isDead);
+        return firedBullets;
     }
 
     /** True when the room was entered and every enemy is dead. */
