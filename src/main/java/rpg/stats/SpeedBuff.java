@@ -13,13 +13,11 @@ public class SpeedBuff extends StatsDecorator {
 
     @Override
     public double moveSpeed() {
-        // TODO(decorator): the wrapped value x MULTIPLIER.
-        throw new UnsupportedOperationException("TODO: SpeedBuff.moveSpeed");
+        return wrapped.moveSpeed() * MULTIPLIER;
     }
 
     @Override
     public String describe() {
-        // TODO(decorator): wrapped text + " + Speed".
-        throw new UnsupportedOperationException("TODO: SpeedBuff.describe");
+        return wrapped.describe() + " + Speed";
     }
 }
