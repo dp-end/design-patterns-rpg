@@ -29,16 +29,20 @@ public class CharacterStats implements Stats {
         return weapon;
     }
 
+    /** The held weapon's damage modifier (e.g. Cannon 1.5); 1.0 without a weapon. */
     @Override
     public double damageMultiplier() {
-        // TODO(decorator): the weapon's damage modifier (e.g. Cannon 1.5).
-        throw new UnsupportedOperationException("TODO: CharacterStats.damageMultiplier");
+        if (weapon == null) {
+            return 1.0;
+        }
+        return weapon.getDamageModifier();
     }
 
+    /** Base speed x the held weapon's speed modifier (e.g. 200 x 0.75 = 150 with a Cannon). */
     @Override
     public double moveSpeed() {
-        // TODO(decorator): baseMoveSpeed x the weapon's speed modifier (e.g. Cannon 0.75).
-        throw new UnsupportedOperationException("TODO: CharacterStats.moveSpeed");
+        double weaponSpeedModifier = (weapon == null) ? 1.0 : weapon.getSpeedModifier();
+        return baseMoveSpeed * weaponSpeedModifier;
     }
 
     @Override
