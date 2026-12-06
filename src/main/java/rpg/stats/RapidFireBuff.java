@@ -13,13 +13,11 @@ public class RapidFireBuff extends StatsDecorator {
 
     @Override
     public double fireRateMultiplier() {
-        // TODO(decorator): the wrapped value x MULTIPLIER.
-        throw new UnsupportedOperationException("TODO: RapidFireBuff.fireRateMultiplier");
+        return wrapped.fireRateMultiplier() * MULTIPLIER;
     }
 
     @Override
     public String describe() {
-        // TODO(decorator): wrapped text + " + Rapid Fire".
-        throw new UnsupportedOperationException("TODO: RapidFireBuff.describe");
+        return wrapped.describe() + " + Rapid Fire";
     }
 }

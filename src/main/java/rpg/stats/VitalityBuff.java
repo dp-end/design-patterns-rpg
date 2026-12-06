@@ -13,13 +13,11 @@ public class VitalityBuff extends StatsDecorator {
 
     @Override
     public int maxHp() {
-        // TODO(decorator): the wrapped value + BONUS.
-        throw new UnsupportedOperationException("TODO: VitalityBuff.maxHp");
+        return wrapped.maxHp() + BONUS;
     }
 
     @Override
     public String describe() {
-        // TODO(decorator): wrapped text + " + Vitality".
-        throw new UnsupportedOperationException("TODO: VitalityBuff.describe");
+        return wrapped.describe() + " + Vitality";
     }
 }
