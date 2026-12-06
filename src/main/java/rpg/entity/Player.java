@@ -40,14 +40,13 @@ public class Player {
 
     /** Picks up a new weapon. Buffs stay because only the innermost object changes. */
     public void equip(Weapon weapon) {
-        // TODO(decorator): baseStats.setWeapon(weapon).
-        throw new UnsupportedOperationException("TODO: Player.equip");
+        // Only the innermost object changes; stats (the buff chain) is not touched.
+        baseStats.setWeapon(weapon);
     }
 
     /** Adds one more layer to the buff chain. */
     public void addBuff(BuffType type) {
-        // TODO(decorator): stats = type.wrap(stats).
-        throw new UnsupportedOperationException("TODO: Player.addBuff");
+        stats = type.wrap(stats);
     }
 
     public void heal(int amount) {
@@ -73,8 +72,11 @@ public class Player {
 
     /** The weapon that will fire: the picked-up weapon, or the sidearm when it has no ammo. */
     public Weapon currentWeapon() {
-        // TODO(core): baseStats.getWeapon() if it has ammo, otherwise sidearm.
-        throw new UnsupportedOperationException("TODO: Player.currentWeapon");
+        Weapon held = baseStats.getWeapon();
+        if (held != null && held.hasAmmo()) {
+            return held;
+        }
+        return sidearm;
     }
 
     public double getX() { return x; }
