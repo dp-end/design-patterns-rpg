@@ -1,5 +1,6 @@
 package rpg.entity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import rpg.game.GamePanel;
@@ -76,8 +77,17 @@ public class Player {
 
     /** Fires the current weapon; falls back to the sidearm when it is out of ammo. */
     public List<Bullet> shoot(double angle) {
-        // TODO(core): weapon = currentWeapon(); return weapon.fire(x, y, angle, stats).
-        throw new UnsupportedOperationException("TODO: Player.shoot");
+        Weapon weapon = currentWeapon();
+        if (weapon == null) {
+            return new ArrayList<>(); // no weapon given yet
+        }
+        List<Bullet> bullets = weapon.fire(x, y, angle, stats);
+        if (!weapon.hasAmmo()) {
+            // The last bullet was just fired: drop the empty weapon and go back to the pistol,
+            // so its x1.0 modifiers apply again. (The pistol itself never runs out.)
+            baseStats.setWeapon(sidearm);
+        }
+        return bullets;
     }
 
     public void takeDamage(int amount) {
