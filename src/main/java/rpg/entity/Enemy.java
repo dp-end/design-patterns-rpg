@@ -95,6 +95,23 @@ public class Enemy implements Prototype<Enemy> {
         return shot;
     }
 
+    /** Fires a ring of evenly spaced boss bullets in all directions. */
+    public List<Bullet> shootRing(int count) {
+        List<Bullet> ring = new ArrayList<>();
+        if (count <= 0) {
+            return ring;
+        }
+        BulletType bulletType = BulletTypeFactory.get("boss");
+        for (int i = 0; i < count; i++) {
+            double angle = 2 * Math.PI * i / count;
+            Bullet bullet = new Bullet(x, y, Math.cos(angle), Math.sin(angle),
+                    bulletType.getBaseDamage(), false, bulletType);
+            ring.add(bullet);
+        }
+        firedBullets.addAll(ring);
+        return ring;
+    }
+
     /** Returns the bullets fired by states since the last call and clears the buffer. */
     public List<Bullet> takeFiredBullets() {
         List<Bullet> bullets = new ArrayList<>(firedBullets);

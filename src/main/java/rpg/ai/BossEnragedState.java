@@ -8,10 +8,16 @@ import rpg.entity.Player;
  */
 public class BossEnragedState implements EnemyState {
 
+    public static final int RING_BULLETS = 16;
+    public static final double RING_COOLDOWN = 0.8;
+
     @Override
     public void update(Enemy enemy, Player player, double dt) {
-        // TODO(state): faster bullet ring and charge at the player. No further transition.
-        throw new UnsupportedOperationException("TODO: BossEnragedState.update");
+        enemy.moveToward(player.getX(), player.getY(), dt);
+        if (enemy.canAttack()) {
+            enemy.shootRing(RING_BULLETS);
+            enemy.startAttackCooldown(RING_COOLDOWN);
+        }
     }
 
     @Override
