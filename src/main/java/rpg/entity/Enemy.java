@@ -1,8 +1,11 @@
 package rpg.entity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import rpg.ai.EnemyState;
+import rpg.flyweight.BulletType;
+import rpg.flyweight.BulletTypeFactory;
 import rpg.flyweight.EnemyType;
 import rpg.prototype.Prototype;
 
@@ -18,8 +21,10 @@ public class Enemy implements Prototype<Enemy> {
 
     /** Below this HP ratio an enemy that canFlee starts fleeing (once). */
     public static final double LOW_HP_RATIO = 0.25;
+    private static final double SHOOT_COOLDOWN = 1.2;
 
     private final EnemyType type;  // shared
+    private final List<Bullet> firedBullets = new ArrayList<>();
     private double x;
     private double y;
     private int hp;
@@ -76,8 +81,25 @@ public class Enemy implements Prototype<Enemy> {
 
     /** Fires at the player when attackTimer allows. Returns the new bullets (may be empty). */
     public List<Bullet> shootAt(Player player) {
-        // TODO(state): use BulletTypeFactory.get("enemy"); reset attackTimer.
-        throw new UnsupportedOperationException("TODO: Enemy.shootAt");
+        if (!canAttack()) {
+            return new ArrayList<>();
+        }
+        double angle = Math.atan2(player.getY() - y, player.getX() - x);
+        BulletType bulletType = BulletTypeFactory.get("enemy");
+        Bullet bullet = new Bullet(x, y, Math.cos(angle), Math.sin(angle),
+                bulletType.getBaseDamage(), false, bulletType);
+        firedBullets.add(bullet);
+        startAttackCooldown(SHOOT_COOLDOWN);
+        List<Bullet> shot = new ArrayList<>();
+        shot.add(bullet);
+        return shot;
+    }
+
+    /** Returns the bullets fired by states since the last call and clears the buffer. */
+    public List<Bullet> takeFiredBullets() {
+        List<Bullet> bullets = new ArrayList<>(firedBullets);
+        firedBullets.clear();
+        return bullets;
     }
 
     @Override
