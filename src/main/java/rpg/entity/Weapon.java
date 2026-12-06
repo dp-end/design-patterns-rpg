@@ -55,18 +55,20 @@ public class Weapon implements Prototype<Weapon> {
 
     /** Counts the cooldown down. dt = seconds since the last frame. */
     public void tick(double dt) {
-        // TODO(core): cooldownLeft = max(0, cooldownLeft - dt).
-        throw new UnsupportedOperationException("TODO: Weapon.tick");
+        cooldownLeft = Math.max(0, cooldownLeft - dt);
     }
 
+    /** Adds ammo, never above maxAmmo. Does nothing for infinite ammo. */
     public void addAmmo(int amount) {
-        // TODO(core): add ammo, never above maxAmmo. Does nothing for infinite ammo.
-        throw new UnsupportedOperationException("TODO: Weapon.addAmmo");
+        if (infiniteAmmo) {
+            return;
+        }
+        ammo = Math.min(maxAmmo, ammo + amount);
     }
 
+    /** True for infinite ammo, otherwise when at least one bullet is left. */
     public boolean hasAmmo() {
-        // TODO(core): true for infinite ammo or when ammo > 0.
-        throw new UnsupportedOperationException("TODO: Weapon.hasAmmo");
+        return infiniteAmmo || ammo > 0;
     }
 
     @Override
