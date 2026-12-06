@@ -1,9 +1,13 @@
 package rpg.game;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
 import rpg.entity.Player;
+import rpg.entity.Weapon;
 import rpg.stats.BuffType;
 
 /** Gives the rewards after a room is cleared. The rules are in docs/game-rules.md. */
@@ -24,14 +28,33 @@ public class RewardSystem {
 
     /** Rolls the HP and ammo rewards and applies them. Returns messages for the screen. */
     public List<String> rollRewards(Player player) {
-        // TODO(core): HEAL_CHANCE -> player.heal(HEAL_AMOUNT);
-        //   AMMO_CHANCE -> player.addAmmo(AMMO_FRACTION x maxAmmo of the current weapon).
-        throw new UnsupportedOperationException("TODO: RewardSystem.rollRewards");
+        List<String> messages = new ArrayList<>();
+
+        if (random.nextDouble() < HEAL_CHANCE) {
+            int before = player.getHp();
+            player.heal(HEAL_AMOUNT);
+            int healed = player.getHp() - before; // less than 20 when close to max HP
+            if (healed > 0) {
+                messages.add("+" + healed + " HP");
+            }
+        }
+
+        if (random.nextDouble() < AMMO_CHANCE) {
+            Weapon weapon = player.currentWeapon();
+            // With only the pistol (infinite ammo) the ammo reward is wasted.
+            if (weapon != null && !weapon.isInfiniteAmmo()) {
+                int amount = (int) Math.round(weapon.getMaxAmmo() * AMMO_FRACTION);
+                player.addAmmo(amount);
+                messages.add("+" + amount + " ammo");
+            }
+        }
+        return messages;
     }
 
     /** Picks BUFF_CHOICES different buffs for the selection screen. */
     public List<BuffType> offerBuffs() {
-        // TODO(decorator): shuffle BuffType.values() with random and take the first three.
-        throw new UnsupportedOperationException("TODO: RewardSystem.offerBuffs");
+        List<BuffType> all = new ArrayList<>(Arrays.asList(BuffType.values()));
+        Collections.shuffle(all, random);
+        return new ArrayList<>(all.subList(0, BUFF_CHOICES));
     }
 }
