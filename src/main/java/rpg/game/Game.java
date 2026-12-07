@@ -1,5 +1,6 @@
 package rpg.game;
 
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -43,9 +44,45 @@ public class Game {
 
     /** One frame. dt = seconds since the last frame. */
     public void update(double dt) {
+        if (screen == GameScreen.BUFF_SELECTION) {
+            if (input.isDown(KeyEvent.VK_1)) {
+                chooseBuff(0);
+            } else if (input.isDown(KeyEvent.VK_2)) {
+                chooseBuff(1);
+            } else if (input.isDown(KeyEvent.VK_3)) {
+                chooseBuff(2);
+            }
+            return;
+        }
         if (screen != GameScreen.PLAYING) {
             return;
         }
+
+        double dirX = 0;
+        double dirY = 0;
+        if (input.isDown(KeyEvent.VK_W)) {
+            dirY -= 1;
+        }
+        if (input.isDown(KeyEvent.VK_S)) {
+            dirY += 1;
+        }
+        if (input.isDown(KeyEvent.VK_A)) {
+            dirX -= 1;
+        }
+        if (input.isDown(KeyEvent.VK_D)) {
+            dirX += 1;
+        }
+        player.move(dirX, dirY, dt);
+
+        Weapon weapon = player.currentWeapon();
+        if (weapon != null) {
+            weapon.tick(dt);
+        }
+        if (input.isFiring()) {
+            double angle = Math.atan2(input.mouseY() - player.getY(), input.mouseX() - player.getX());
+            bullets.addAll(player.shoot(angle));
+        }
+
         if (dungeon.getRoomCount() == 0) {
             return;
         }
