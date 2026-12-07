@@ -12,9 +12,11 @@ public class BossPhaseOneState implements EnemyState {
 
     @Override
     public void update(Enemy enemy, Player player, double dt) {
-        // TODO(state): fire aimed shots at the player.
-        //   enemy.hpRatio() <= NEXT_PHASE_AT -> BossPhaseTwoState.
-        throw new UnsupportedOperationException("TODO: BossPhaseOneState.update");
+        if (enemy.hpRatio() <= NEXT_PHASE_AT) {
+            enemy.setState(new BossPhaseTwoState());
+            return;
+        }
+        enemy.shootAt(player);
     }
 
     @Override

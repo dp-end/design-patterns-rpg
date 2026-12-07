@@ -9,12 +9,19 @@ import rpg.entity.Player;
 public class BossPhaseTwoState implements EnemyState {
 
     public static final double NEXT_PHASE_AT = 0.25; // HP ratio
+    public static final int RING_BULLETS = 16;
+    public static final double RING_COOLDOWN = 1.5;
 
     @Override
     public void update(Enemy enemy, Player player, double dt) {
-        // TODO(state): fire a ring of bullets in every direction (many bullets: Flyweight demo).
-        //   enemy.hpRatio() <= NEXT_PHASE_AT -> BossEnragedState.
-        throw new UnsupportedOperationException("TODO: BossPhaseTwoState.update");
+        if (enemy.hpRatio() <= NEXT_PHASE_AT) {
+            enemy.setState(new BossEnragedState());
+            return;
+        }
+        if (enemy.canAttack()) {
+            enemy.shootRing(RING_BULLETS);
+            enemy.startAttackCooldown(RING_COOLDOWN);
+        }
     }
 
     @Override
