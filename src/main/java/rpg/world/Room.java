@@ -16,6 +16,11 @@ import rpg.prototype.PrototypeRegistry;
  */
 public class Room {
 
+    // Where the weapon lies: above the centre of the 960x640 window, a short walk from
+    // the player's start, so it is not picked up the moment the room is entered.
+    private static final int WEAPON_X = 480;
+    private static final int WEAPON_Y = 200;
+
     private final List<SpawnPoint> spawns;
     private final String weaponKey;   // null for the boss room
     private final boolean bossRoom;
@@ -31,10 +36,18 @@ public class Room {
 
     /** Called once when the player walks in. */
     public void enter(PrototypeRegistry<Enemy> enemyRegistry, PrototypeRegistry<Weapon> weaponRegistry) {
-        // TODO(prototype): for each spawn: enemy = enemyRegistry.create(key), then setPosition(x, y).
-        //   If weaponKey != null: weaponPickup = new WeaponPickup(x, y, weaponRegistry.create(weaponKey)).
-        //   Set entered = true.
-        throw new UnsupportedOperationException("TODO: Room.enter");
+        if (entered) {
+            return; // the content is spawned only once
+        }
+        for (SpawnPoint spawn : spawns) {
+            Enemy enemy = enemyRegistry.create(spawn.enemyKey()); // a copy of the template
+            enemy.setPosition(spawn.x(), spawn.y());
+            enemies.add(enemy);
+        }
+        if (weaponKey != null) {
+            weaponPickup = new WeaponPickup(WEAPON_X, WEAPON_Y, weaponRegistry.create(weaponKey));
+        }
+        entered = true;
     }
 
     /** Updates every enemy and returns the bullets they fired this frame. */
@@ -45,8 +58,7 @@ public class Room {
 
     /** True when the room was entered and every enemy is dead. */
     public boolean isCleared() {
-        // TODO(core): entered && enemies.isEmpty().
-        throw new UnsupportedOperationException("TODO: Room.isCleared");
+        return entered && enemies.isEmpty();
     }
 
     public void removeWeaponPickup() {
