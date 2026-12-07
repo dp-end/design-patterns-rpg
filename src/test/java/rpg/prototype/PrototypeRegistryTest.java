@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import rpg.ai.IdleState;
+import rpg.ai.ChaseState;
 import rpg.entity.Enemy;
 import rpg.entity.Weapon;
 import rpg.flyweight.BulletTypeFactory;
@@ -27,7 +27,7 @@ class PrototypeRegistryTest {
     @BeforeEach
     void setUp() {
         enemies = new PrototypeRegistry<>();
-        gruntTemplate = new Enemy(EnemyTypeFactory.get("grunt"), 0, 0, new IdleState());
+        gruntTemplate = new Enemy(EnemyTypeFactory.get("grunt"), 0, 0, new ChaseState());
         enemies.register("grunt", gruntTemplate);
 
         weapons = new PrototypeRegistry<>();

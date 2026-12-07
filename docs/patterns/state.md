@@ -4,7 +4,7 @@
 
 In our top-down action RPG, every enemy behaves differently from frame to frame depending on the combat situation:
 
-- Normal enemies (`grunt`, `shooter`, `brute`) wait while the player is far away, chase when the player comes within 300 px, attack once inside their `attackRange` (melee contact damage for `grunt`/`brute`, aimed projectiles for `shooter`), and — if the enemy type supports fleeing (`shooter`) and has not fled before — run away for 3 seconds once HP drops below 25%.
+- Normal enemies (`grunt`, `shooter`, `brute`) chase the player from the moment the room starts, attack once inside their `attackRange` (melee contact damage for `grunt`/`brute`, aimed projectiles for `shooter`), and — if the enemy type supports fleeing (`shooter`) and has not fled before — run away for 3 seconds once HP drops below 25%.
 - The boss (`warden`) progresses through three distinct combat phases as its HP drops: aimed shots (`PhaseOne`), 16-bullet radial rings every 1.5 s at `<= 60%` HP (`PhaseTwo`), and faster 0.8 s radial rings while charging directly at the player at `<= 25%` HP (`Enraged`).
 
 Putting all of these behaviours and transition checks inside `Enemy.update()` would create a large `switch` / `if-else` block over state enums, enemy kinds, timers, HP thresholds, and `hasFled` flags. Every new enemy behaviour or boss phase would force modifications to `Enemy`, making it brittle and hard to test in isolation.
@@ -19,8 +19,7 @@ We apply the **State** pattern (just like the classic Gumball Machine example): 
 |---|---|---|
 | **Context** | `rpg.entity.Enemy` | Stores per-enemy state (`x`, `y`, `hp`, `stateTimer`, `attackTimer`, `hasFled`, `firedBullets`) and the current `EnemyState`. Advances timers and delegates `update(player, dt)` to `state.update(this, player, dt)`. Resets `stateTimer` inside `setState(next)`. |
 | **State** | `rpg.ai.EnemyState` | Interface declaring `update(Enemy enemy, Player player, double dt)` and `name()` (rendered above each enemy on screen). |
-| **ConcreteState** (normal enemies) | `IdleState` | Stands guard until the player enters `DETECT_RANGE` (300 px), then switches the enemy to `ChaseState`. |
-| **ConcreteState** (normal enemies) | `ChaseState` | Moves toward the player; transitions to `FleeState` (calling `markFled()`) on low HP if `canFlee()` and not yet fled, or to `AttackState` when within `attackRange`. |
+| **ConcreteState** (normal enemies) | `ChaseState` | The start state of normal enemies. Moves toward the player; transitions to `FleeState` (calling `markFled()`) on low HP if `canFlee()` and not yet fled, or to `AttackState` when within `attackRange`. |
 | **ConcreteState** (normal enemies) | `AttackState` | Melee enemies (`attackRange < 100`) close in and deal contact damage on cooldown; ranged enemies call `shootAt(player)`. Transitions to `FleeState` on low HP or back to `ChaseState` if the player leaves range. |
 | **ConcreteState** (normal enemies) | `FleeState` | Moves directly away from the player until `stateTimer >= 3.0` s (`FLEE_SECONDS`), then returns to `ChaseState`. |
 | **ConcreteState** (boss) | `BossPhaseOneState` | Fires aimed shots at the player; transitions to `BossPhaseTwoState` when `hpRatio() <= 0.60`. |
@@ -34,8 +33,7 @@ All concrete states are **stateless** (per-enemy timers and flags live on `Enemy
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> IdleState : grunt / shooter / brute
-    IdleState --> ChaseState : distance <= 300 px
+    [*] --> ChaseState : grunt / shooter / brute
     ChaseState --> AttackState : distance <= attackRange
     AttackState --> ChaseState : distance > attackRange
     ChaseState --> FleeState : hpRatio < 0.25 and canFlee and !hasFled
@@ -84,7 +82,7 @@ sequenceDiagram
 ## Trade-offs
 
 ### Considered Alternative: `enum` + `switch` / `if-else` in `Enemy`
-A simpler starting approach would be an `enum EnemyMode { IDLE, CHASE, ATTACK, FLEE, PHASE_ONE, PHASE_TWO, ENRAGED }` field inside `Enemy` with a `switch (mode)` statement in `Enemy.update()`.
+A simpler starting approach would be an `enum EnemyMode { CHASE, ATTACK, FLEE, PHASE_ONE, PHASE_TWO, ENRAGED }` field inside `Enemy` with a `switch (mode)` statement in `Enemy.update()`.
 
 ### Why State Was Chosen
 - **Single Responsibility & Clean Context:** `Enemy` only manages its data, timers, and movement/shooting primitives (`moveToward`, `shootAt`, `shootRing`); it contains zero branching logic about AI behaviour.
@@ -92,7 +90,7 @@ A simpler starting approach would be an `enum EnemyMode { IDLE, CHASE, ATTACK, F
 - **Easy Visual Debugging & Unit Testing:** Rendering `enemy.getState().name()` above every enemy makes runtime behaviour immediately visible on screen, and each state transition can be tested directly in `EnemyStateTest` without spinning up the Swing UI or full dungeon.
 
 ### Cost of Using State
-- **More Classes and Indirection:** Seven small `ConcreteState` classes plus the `EnemyState` interface replace what could otherwise sit in a single file, and reading `Enemy.update()` requires jumping to the state implementations to see what happens.
+- **More Classes and Indirection:** Six small `ConcreteState` classes plus the `EnemyState` interface replace what could otherwise sit in a single file, and reading `Enemy.update()` requires jumping to the state implementations to see what happens.
 - **Distributed Transitions:** Because concrete states call `enemy.setState(...)` themselves, the full transition graph is spread across multiple state classes rather than visible in one central table.
 - **Output Buffering (`firedBullets`):** Because `EnemyState.update(...)` returns `void`, projectiles created by ranged states cannot be returned directly up the call chain and are instead buffered on `Enemy` and drained via `takeFiredBullets()`.
 

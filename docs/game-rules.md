@@ -66,11 +66,11 @@ Example: Cannon with one Damage buff: 30 x 1.5 x 1.3 = 58.5, rounded to 59.
 
 ## Enemy behaviour (State)
 
-Normal enemies:
+Normal enemies start in Chase: every enemy in the room runs at the player as soon as the room
+starts.
 
 | From | To | When |
 |---|---|---|
-| Idle | Chase | Player within 300 px |
 | Chase | Attack | Player within the enemy's attack range |
 | Attack | Chase | Player out of range |
 | Chase or Attack | Flee | HP below 25 %, the type can flee and the enemy has not fled before |

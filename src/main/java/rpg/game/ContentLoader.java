@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import rpg.ai.BossPhaseOneState;
+import rpg.ai.ChaseState;
 import rpg.ai.EnemyState;
-import rpg.ai.IdleState;
 import rpg.entity.Enemy;
 import rpg.entity.Weapon;
 import rpg.flyweight.BulletTypeFactory;
@@ -26,12 +26,13 @@ public final class ContentLoader {
 
     /**
      * Registers one template per enemy kind. Templates sit at (0, 0); Room.enter
-     * moves each copy to its spawn point.
+     * moves each copy to its spawn point. Normal enemies start in ChaseState, so every
+     * enemy is awake as soon as the player is in the room.
      */
     public static void registerEnemies(PrototypeRegistry<Enemy> registry) {
-        registerEnemy(registry, "grunt", new IdleState());
-        registerEnemy(registry, "shooter", new IdleState());
-        registerEnemy(registry, "brute", new IdleState());
+        registerEnemy(registry, "grunt", new ChaseState());
+        registerEnemy(registry, "shooter", new ChaseState());
+        registerEnemy(registry, "brute", new ChaseState());
         registerEnemy(registry, "warden", new BossPhaseOneState());
     }
 

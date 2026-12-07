@@ -11,34 +11,41 @@ import rpg.entity.Bullet;
 import rpg.entity.Enemy;
 import rpg.entity.Player;
 import rpg.flyweight.EnemyTypeFactory;
+import rpg.game.ContentLoader;
+import rpg.prototype.PrototypeRegistry;
 
 class EnemyStateTest {
 
     @Test
     void setStateUpdatesCurrentStateAndResetsStateTimer() {
-        Enemy shooter = new Enemy(EnemyTypeFactory.get("shooter"), 100, 100, new IdleState());
-        Player farPlayer = new Player(800, 800, null);
+        Enemy shooter = new Enemy(EnemyTypeFactory.get("shooter"), 100, 100, new ChaseState());
+        Player farPlayer = new Player(800, 800, null); // far outside the 250 px attack range
 
         shooter.update(farPlayer, 0.5);
-        assertEquals("Idle", shooter.getState().name());
+        assertEquals("Chase", shooter.getState().name());
         assertEquals(0.5, shooter.getStateTimer(), 1e-6);
 
-        shooter.setState(new ChaseState());
-        assertEquals("Chase", shooter.getState().name());
+        shooter.setState(new FleeState());
+        assertEquals("Flee", shooter.getState().name());
         assertEquals(0.0, shooter.getStateTimer(), 1e-6);
     }
 
     @Test
-    void idleTransitionsToChaseOnlyWhenPlayerEntersDetectRange() {
-        Enemy shooter = new Enemy(EnemyTypeFactory.get("shooter"), 100, 100, new IdleState());
+    void normalEnemiesStartInChaseAndTheBossInPhaseOne() {
+        PrototypeRegistry<Enemy> registry = new PrototypeRegistry<>();
+        ContentLoader.registerEnemies(registry);
 
-        Player farPlayer = new Player(500, 100, null); // distance 400 > 300
-        shooter.update(farPlayer, 0.1);
-        assertEquals("Idle", shooter.getState().name());
-
-        Player nearPlayer = new Player(400, 100, null); // distance 300 <= 300
-        shooter.update(nearPlayer, 0.1);
-        assertEquals("Chase", shooter.getState().name());
+        // Every normal enemy is awake as soon as the room starts, even far from the player.
+        for (String kind : List.of("grunt", "shooter", "brute")) {
+            Enemy enemy = registry.create(kind);
+            enemy.setPosition(80, 80);
+            Player farPlayer = new Player(880, 560, null); // the opposite corner
+            assertEquals("Chase", enemy.getState().name());
+            double before = enemy.distanceTo(farPlayer);
+            enemy.update(farPlayer, 0.1);
+            assertTrue(enemy.distanceTo(farPlayer) < before, kind + " should move toward the player");
+        }
+        assertEquals("PhaseOne", registry.create("warden").getState().name());
     }
 
     @Test
