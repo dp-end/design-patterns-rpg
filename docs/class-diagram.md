@@ -17,7 +17,8 @@ namespace game {
     -game: Game
     -renderer: Renderer
     -input: InputHandler
-    +run()
+    +start()
+    -tick()
     #paintComponent(g)
   }
   class Game {
