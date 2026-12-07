@@ -7,7 +7,7 @@ Package: `rpg.prototype` (with `copy()` in `rpg.entity.Enemy` and `rpg.entity.We
 Every time the player walks into a room, that room's enemies and its weapon must be created:
 four grunts in room 1, seven mixed enemies in room 4, a new shotgun, rifle, cannon or blaster on
 the floor. Building each of them with `new Enemy(EnemyTypeFactory.get("grunt"), x, y, new
-IdleState())` or with the nine constructor arguments of `Weapon` would repeat the same setup code
+ChaseState())` or with the nine constructor arguments of `Weapon` would repeat the same setup code
 in every room, and the rooms would have to know how each kind of enemy and weapon is configured.
 
 Each created object must also be independent: a grunt that takes damage or moves must not change
