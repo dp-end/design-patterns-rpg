@@ -38,14 +38,15 @@ public class Enemy implements Prototype<Enemy> {
 
     /** One frame of behaviour. The current state decides what to do. */
     public void update(Player player, double dt) {
-        // TODO(state): add dt to the timers, then state.update(this, player, dt).
-        throw new UnsupportedOperationException("TODO: Enemy.update");
+        stateTimer += dt;
+        attackTimer = Math.max(0, attackTimer - dt);
+        state.update(this, player, dt);
     }
 
     /** Switches to another state. Called by the states themselves. */
     public void setState(EnemyState next) {
-        // TODO(state): store next and reset stateTimer.
-        throw new UnsupportedOperationException("TODO: Enemy.setState");
+        this.state = next;
+        this.stateTimer = 0;
     }
 
     public void takeDamage(int amount) {
@@ -94,6 +95,14 @@ public class Enemy implements Prototype<Enemy> {
 
     public void markFled() {
         hasFled = true;
+    }
+
+    public boolean canAttack() {
+        return attackTimer == 0;
+    }
+
+    public void startAttackCooldown(double seconds) {
+        attackTimer = Math.max(0, seconds);
     }
 
     public EnemyType getType() { return type; }
