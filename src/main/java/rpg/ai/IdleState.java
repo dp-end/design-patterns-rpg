@@ -12,9 +12,9 @@ public class IdleState implements EnemyState {
 
     @Override
     public void update(Enemy enemy, Player player, double dt) {
-        // TODO(state): wander slowly.
-        //   enemy.distanceTo(player) <= DETECT_RANGE -> enemy.setState(new ChaseState()).
-        throw new UnsupportedOperationException("TODO: IdleState.update");
+        if (enemy.distanceTo(player) <= DETECT_RANGE) {
+            enemy.setState(new ChaseState());
+        }
     }
 
     @Override

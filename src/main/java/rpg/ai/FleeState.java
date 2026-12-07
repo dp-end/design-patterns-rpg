@@ -12,9 +12,16 @@ public class FleeState implements EnemyState {
 
     @Override
     public void update(Enemy enemy, Player player, double dt) {
-        // TODO(state): move away from the player.
-        //   enemy.getStateTimer() >= FLEE_SECONDS -> ChaseState.
-        throw new UnsupportedOperationException("TODO: FleeState.update");
+        double dx = enemy.getX() - player.getX();
+        double dy = enemy.getY() - player.getY();
+        if (dx == 0 && dy == 0) {
+            dx = 1;
+        }
+        enemy.moveToward(enemy.getX() + dx, enemy.getY() + dy, dt);
+
+        if (enemy.getStateTimer() >= FLEE_SECONDS) {
+            enemy.setState(new ChaseState());
+        }
     }
 
     @Override

@@ -5,16 +5,26 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
-/** The window's drawing area. Runs the game loop on its own thread. */
-public class GamePanel extends JPanel implements Runnable {
+/**
+ * The window's drawing area. A Swing Timer runs the game loop on Swing's event thread, so
+ * updating, painting and input happen one after another and never touch the same lists at
+ * the same time.
+ */
+public class GamePanel extends JPanel {
 
     public static final int WIDTH = 960;
     public static final int HEIGHT = 640;
 
+    /** Milliseconds between two frames: about 60 frames per second. */
+    private static final int FRAME_MS = 16;
+
     private final InputHandler input;
     private final Game game;
     private final Renderer renderer;
+    private final Timer timer;
+    private long lastTime;
 
     public GamePanel() {
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
@@ -25,18 +35,24 @@ public class GamePanel extends JPanel implements Runnable {
         addMouseMotionListener(input);
         game = new Game(input);
         renderer = new Renderer();
+        timer = new Timer(FRAME_MS, e -> tick());
     }
 
-    /** Starts the game loop thread. */
+    /** Starts the game loop. */
     public void start() {
         requestFocusInWindow();
-        new Thread(this, "game-loop").start();
+        lastTime = System.nanoTime();
+        timer.start();
     }
 
-    @Override
-    public void run() {
-        // TODO(core): loop until the window closes: dt = seconds since the last frame,
-        //   game.update(dt), repaint(), sleep about 16 ms (about 60 frames per second).
+    /** One frame: dt = seconds since the last frame, update the game, then ask Swing to repaint. */
+    private void tick() {
+        long now = System.nanoTime();
+        double dt = (now - lastTime) / 1_000_000_000.0;
+        lastTime = now;
+
+        game.update(dt);
+        repaint();
     }
 
     @Override

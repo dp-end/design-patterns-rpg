@@ -1,8 +1,11 @@
 package rpg.entity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import rpg.ai.EnemyState;
+import rpg.flyweight.BulletType;
+import rpg.flyweight.BulletTypeFactory;
 import rpg.flyweight.EnemyType;
 import rpg.prototype.Prototype;
 
@@ -18,8 +21,10 @@ public class Enemy implements Prototype<Enemy> {
 
     /** Below this HP ratio an enemy that canFlee starts fleeing (once). */
     public static final double LOW_HP_RATIO = 0.25;
+    private static final double SHOOT_COOLDOWN = 1.2;
 
     private final EnemyType type;  // shared
+    private final List<Bullet> firedBullets = new ArrayList<>();
     private double x;
     private double y;
     private int hp;
@@ -38,41 +43,80 @@ public class Enemy implements Prototype<Enemy> {
 
     /** One frame of behaviour. The current state decides what to do. */
     public void update(Player player, double dt) {
-        // TODO(state): add dt to the timers, then state.update(this, player, dt).
-        throw new UnsupportedOperationException("TODO: Enemy.update");
+        stateTimer += dt;
+        attackTimer = Math.max(0, attackTimer - dt);
+        state.update(this, player, dt);
     }
 
     /** Switches to another state. Called by the states themselves. */
     public void setState(EnemyState next) {
-        // TODO(state): store next and reset stateTimer.
-        throw new UnsupportedOperationException("TODO: Enemy.setState");
+        this.state = next;
+        this.stateTimer = 0;
     }
 
     public void takeDamage(int amount) {
-        // TODO(core): hp - amount, never below 0.
-        throw new UnsupportedOperationException("TODO: Enemy.takeDamage");
+        hp = Math.max(0, hp - amount);
     }
 
     public double hpRatio() {
-        // TODO(core): hp / maxHp as a number between 0 and 1.
-        throw new UnsupportedOperationException("TODO: Enemy.hpRatio");
+        return (double) hp / type.getMaxHp();
     }
 
     public double distanceTo(Player player) {
-        // TODO(core): distance between the two centres.
-        throw new UnsupportedOperationException("TODO: Enemy.distanceTo");
+        return Math.hypot(player.getX() - x, player.getY() - y);
     }
 
     /** Moves towards (targetX, targetY) at type.getSpeed(). To flee, pass a point on the far side of the player. */
     public void moveToward(double targetX, double targetY, double dt) {
-        // TODO(core): move along the direction vector.
-        throw new UnsupportedOperationException("TODO: Enemy.moveToward");
+        double dx = targetX - x;
+        double dy = targetY - y;
+        double distance = Math.hypot(dx, dy);
+        if (distance == 0) {
+            return;
+        }
+        double step = type.getSpeed() * dt;
+        x += (dx / distance) * step;
+        y += (dy / distance) * step;
     }
 
     /** Fires at the player when attackTimer allows. Returns the new bullets (may be empty). */
     public List<Bullet> shootAt(Player player) {
-        // TODO(state): use BulletTypeFactory.get("enemy"); reset attackTimer.
-        throw new UnsupportedOperationException("TODO: Enemy.shootAt");
+        if (!canAttack()) {
+            return new ArrayList<>();
+        }
+        double angle = Math.atan2(player.getY() - y, player.getX() - x);
+        BulletType bulletType = BulletTypeFactory.get("enemy");
+        Bullet bullet = new Bullet(x, y, Math.cos(angle), Math.sin(angle),
+                bulletType.getBaseDamage(), false, bulletType);
+        firedBullets.add(bullet);
+        startAttackCooldown(SHOOT_COOLDOWN);
+        List<Bullet> shot = new ArrayList<>();
+        shot.add(bullet);
+        return shot;
+    }
+
+    /** Fires a ring of evenly spaced boss bullets in all directions. */
+    public List<Bullet> shootRing(int count) {
+        List<Bullet> ring = new ArrayList<>();
+        if (count <= 0) {
+            return ring;
+        }
+        BulletType bulletType = BulletTypeFactory.get("boss");
+        for (int i = 0; i < count; i++) {
+            double angle = 2 * Math.PI * i / count;
+            Bullet bullet = new Bullet(x, y, Math.cos(angle), Math.sin(angle),
+                    bulletType.getBaseDamage(), false, bulletType);
+            ring.add(bullet);
+        }
+        firedBullets.addAll(ring);
+        return ring;
+    }
+
+    /** Returns the bullets fired by states since the last call and clears the buffer. */
+    public List<Bullet> takeFiredBullets() {
+        List<Bullet> bullets = new ArrayList<>(firedBullets);
+        firedBullets.clear();
+        return bullets;
     }
 
     @Override
@@ -90,6 +134,14 @@ public class Enemy implements Prototype<Enemy> {
 
     public void markFled() {
         hasFled = true;
+    }
+
+    public boolean canAttack() {
+        return attackTimer == 0;
+    }
+
+    public void startAttackCooldown(double seconds) {
+        attackTimer = Math.max(0, seconds);
     }
 
     public EnemyType getType() { return type; }
