@@ -4,7 +4,7 @@
 
 In our top-down action RPG, every enemy behaves differently from frame to frame depending on the combat situation:
 
-- Normal enemies (`grunt`, `shooter`, `brute`) chase the player from the moment the room starts, attack once inside their `attackRange` (melee contact damage for `grunt`/`brute`, aimed projectiles for `shooter`), and — if the enemy type supports fleeing (`shooter`) and has not fled before — run away for 3 seconds once HP drops below 25%.
+- Normal enemies (`grunt`, `shooter`, `brute`) chase the player from the moment the room starts, attack once inside their `attackRange` (melee contact damage for `grunt`/`brute`, aimed projectiles for `shooter`), and — if the enemy type supports fleeing (`shooter`) and has not fled before — run away for 3 seconds once HP drops below 60%.
 - The boss (`warden`) progresses through three distinct combat phases as its HP drops: aimed shots (`PhaseOne`), 16-bullet radial rings every 1.5 s at `<= 60%` HP (`PhaseTwo`), and faster 0.8 s radial rings while charging directly at the player at `<= 25%` HP (`Enraged`).
 
 Putting all of these behaviours and transition checks inside `Enemy.update()` would create a large `switch` / `if-else` block over state enums, enemy kinds, timers, HP thresholds, and `hasFled` flags. Every new enemy behaviour or boss phase would force modifications to `Enemy`, making it brittle and hard to test in isolation.
@@ -36,8 +36,8 @@ stateDiagram-v2
     [*] --> ChaseState : grunt / shooter / brute
     ChaseState --> AttackState : distance <= attackRange
     AttackState --> ChaseState : distance > attackRange
-    ChaseState --> FleeState : hpRatio < 0.25 and canFlee and !hasFled
-    AttackState --> FleeState : hpRatio < 0.25 and canFlee and !hasFled
+    ChaseState --> FleeState : hpRatio < 0.60 and canFlee and !hasFled
+    AttackState --> FleeState : hpRatio < 0.60 and canFlee and !hasFled
     FleeState --> ChaseState : stateTimer >= 3 s
 
     [*] --> BossPhaseOneState : warden (boss)

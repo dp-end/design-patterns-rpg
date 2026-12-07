@@ -87,7 +87,7 @@ class EnemyStateTest {
 
     @Test
     void lowHpShooterFleesOnceForThreeSecondsAndNeverFleesAgain() {
-        // Shooter max HP is 20; 4 HP is 20% (< 25% LOW_HP_RATIO) and canFlee is true.
+        // Shooter max HP is 20; 4 HP is 20% (< 60% LOW_HP_RATIO) and canFlee is true.
         Enemy shooter = new Enemy(EnemyTypeFactory.get("shooter"), 300, 300, new ChaseState());
         Player player = new Player(350, 300, null);
 
@@ -111,12 +111,23 @@ class EnemyStateTest {
     }
 
     @Test
+    void shooterFleesAfterOneTenDamageHit() {
+        // The pistol, rifle and blaster all hit for 10, so one hit must be enough to see Flee in play.
+        Enemy shooter = new Enemy(EnemyTypeFactory.get("shooter"), 300, 300, new ChaseState());
+        Player player = new Player(400, 300, null);
+
+        shooter.takeDamage(10); // 20 -> 10 HP (50% < 60%)
+        shooter.update(player, 0.1);
+        assertEquals("Flee", shooter.getState().name());
+    }
+
+    @Test
     void nonFleeingEnemyDoesNotFleeAtLowHp() {
         // Grunt has canFlee = false
         Enemy grunt = new Enemy(EnemyTypeFactory.get("grunt"), 100, 100, new ChaseState());
         Player player = new Player(250, 100, null);
 
-        grunt.takeDamage(25); // 30 -> 5 HP (~16.7% < 25%)
+        grunt.takeDamage(25); // 30 -> 5 HP (~16.7% < 60%)
         grunt.update(player, 0.1);
         assertEquals("Chase", grunt.getState().name());
         assertFalse(grunt.hasFled());

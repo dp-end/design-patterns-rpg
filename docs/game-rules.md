@@ -73,7 +73,7 @@ starts.
 |---|---|---|
 | Chase | Attack | Player within the enemy's attack range |
 | Attack | Chase | Player out of range |
-| Chase or Attack | Flee | HP below 25 %, the type can flee and the enemy has not fled before |
+| Chase or Attack | Flee | HP below 60 %, the type can flee and the enemy has not fled before |
 | Flee | Chase | After 3 seconds |
 
 An enemy flees only once; otherwise it would switch between Chase and Flee forever.

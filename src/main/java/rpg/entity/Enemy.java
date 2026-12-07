@@ -20,7 +20,8 @@ import rpg.prototype.Prototype;
 public class Enemy implements Prototype<Enemy> {
 
     /** Below this HP ratio an enemy that canFlee starts fleeing (once). */
-    public static final double LOW_HP_RATIO = 0.25;
+    // 60 %: one 10-damage hit takes a 20 HP shooter to 50 %, so it really flees in play.
+    public static final double LOW_HP_RATIO = 0.60;
     private static final double SHOOT_COOLDOWN = 1.2;
 
     private final EnemyType type;  // shared
