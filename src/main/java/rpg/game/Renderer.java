@@ -6,12 +6,14 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
+import java.util.List;
 
 import rpg.entity.Bullet;
 import rpg.entity.Enemy;
 import rpg.entity.Player;
 import rpg.flyweight.BulletType;
 import rpg.flyweight.EnemyType;
+import rpg.stats.BuffType;
 import rpg.world.Dungeon;
 import rpg.world.Room;
 import rpg.world.WeaponPickup;
@@ -30,6 +32,8 @@ public class Renderer {
     private static final Color PLAYER_COLOR = new Color(66, 165, 245);
     private static final int WALL_THICKNESS = 6;
     private static final int DOOR_WIDTH = 80;
+    private static final Color OVERLAY = new Color(0, 0, 0, 170); // see-through black
+    private static final Color TITLE = new Color(240, 200, 90);
 
     public void draw(Graphics2D g, Game game) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -50,7 +54,9 @@ public class Renderer {
 
         // TODO(core): HUD: hp, weapon and ammo, stats.describe(),
         //   EnemyTypeFactory.count() and BulletTypeFactory.count() for the Flyweight demo.
-        // TODO(decorator): when game.getScreen() == BUFF_SELECTION, draw the three buff choices.
+        if (game.getScreen() == GameScreen.BUFF_SELECTION) {
+            drawBuffSelection(g, game);
+        }
     }
 
     private void drawRoomBorder(Graphics2D g, Room room) {
@@ -134,5 +140,37 @@ public class Renderer {
             g.setColor(type.getColor());
             g.fillOval(left, top, radius * 2, radius * 2);
         }
+    }
+
+    /** Decorator demo: the three buffs offered after a room is cleared, over the dimmed room. */
+    private void drawBuffSelection(Graphics2D g, Game game) {
+        Font oldFont = g.getFont();
+
+        g.setColor(OVERLAY);
+        g.fillRect(0, 0, GamePanel.WIDTH, GamePanel.HEIGHT);
+
+        g.setFont(oldFont.deriveFont(Font.BOLD, 28f));
+        g.setColor(TITLE);
+        drawCenteredText(g, "Room cleared! Choose a buff", 200);
+
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 22f));
+        g.setColor(Color.WHITE);
+        List<BuffType> offer = game.getBuffOffer();
+        for (int i = 0; i < offer.size(); i++) {
+            drawCenteredText(g, (i + 1) + ")  " + offer.get(i).getLabel(), 270 + i * 45);
+        }
+
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 16f));
+        g.setColor(Color.LIGHT_GRAY);
+        drawCenteredText(g, "Press 1, 2 or 3", 430);
+        // The current buff chain, e.g. "Base + Damage + Speed".
+        drawCenteredText(g, "Current: " + game.getPlayer().getStats().describe(), 460);
+
+        g.setFont(oldFont);
+    }
+
+    private void drawCenteredText(Graphics2D g, String text, int y) {
+        int width = g.getFontMetrics().stringWidth(text);
+        g.drawString(text, (GamePanel.WIDTH - width) / 2, y);
     }
 }
