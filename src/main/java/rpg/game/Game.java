@@ -34,9 +34,13 @@ public class Game {
         ContentLoader.registerEnemies(enemyRegistry);
         ContentLoader.registerWeapons(weaponRegistry);
         this.dungeon = ContentLoader.buildDungeon();
-        // TODO(core): sidearm = weaponRegistry.create("pistol") once PrototypeRegistry works,
-        //   then call dungeon.currentRoom().enter(enemyRegistry, weaponRegistry).
-        this.player = new Player(GamePanel.WIDTH / 2.0, GamePanel.HEIGHT / 2.0, null);
+
+        // The player's pistol is a copy of the "pistol" template, like every other weapon.
+        Weapon sidearm = weaponRegistry.create("pistol");
+        this.player = new Player(GamePanel.WIDTH / 2.0, GamePanel.HEIGHT / 2.0, sidearm);
+
+        // Spawn the enemies and the weapon of the first room.
+        dungeon.currentRoom().enter(enemyRegistry, weaponRegistry);
     }
 
     /** One frame. dt = seconds since the last frame. */
@@ -102,9 +106,15 @@ public class Game {
 
     /** Called from the buff selection screen with 0, 1 or 2. */
     public void chooseBuff(int index) {
-        // TODO(decorator): player.addBuff(buffOffer.get(index)), then dungeon.advance(),
-        //   enter the new room and go back to PLAYING.
-        throw new UnsupportedOperationException("TODO: Game.chooseBuff");
+        if (screen != GameScreen.BUFF_SELECTION || index < 0 || index >= buffOffer.size()) {
+            return; // 1/2/3 pressed outside the selection screen: ignore
+        }
+        player.addBuff(buffOffer.get(index)); // Decorator: one more layer around the stats
+        bullets.clear();                      // no bullets carried over into the next room
+        dungeon.advance();
+        dungeon.currentRoom().enter(enemyRegistry, weaponRegistry);
+        buffOffer = new ArrayList<>();
+        screen = GameScreen.PLAYING;
     }
 
     private void handleCollisions() {
