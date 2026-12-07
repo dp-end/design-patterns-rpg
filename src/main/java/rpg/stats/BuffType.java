@@ -23,7 +23,17 @@ public enum BuffType {
 
     /** Returns the matching buff wrapped around the given stats. */
     public Stats wrap(Stats stats) {
-        // TODO(decorator): DAMAGE -> new DamageBuff(stats), SPEED -> new SpeedBuff(stats), ...
-        throw new UnsupportedOperationException("TODO: BuffType.wrap");
+        switch (this) {
+            case DAMAGE:
+                return new DamageBuff(stats);
+            case SPEED:
+                return new SpeedBuff(stats);
+            case VITALITY:
+                return new VitalityBuff(stats);
+            case RAPID_FIRE:
+                return new RapidFireBuff(stats);
+            default:
+                throw new IllegalStateException("Unknown buff: " + this);
+        }
     }
 }

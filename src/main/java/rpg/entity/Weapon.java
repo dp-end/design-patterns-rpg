@@ -1,5 +1,6 @@
 package rpg.entity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import rpg.flyweight.BulletType;
@@ -47,26 +48,48 @@ public class Weapon implements Prototype<Weapon> {
      * empty list when the weapon is cooling down or out of ammo.
      */
     public List<Bullet> fire(double x, double y, double angle, Stats stats) {
-        // TODO(core): respect cooldownLeft (cooldown / stats.fireRateMultiplier()), use one ammo,
-        //   create bulletsPerShot bullets spread over spreadDegrees,
-        //   damage = bulletType.getBaseDamage() x stats.damageMultiplier().
-        throw new UnsupportedOperationException("TODO: Weapon.fire");
+        if (cooldownLeft > 0 || !hasAmmo()) {
+            return new ArrayList<>(); // still cooling down, or empty
+        }
+        if (!infiniteAmmo) {
+            ammo--;
+        }
+        // Rapid Fire buffs raise fireRateMultiplier, so the wait gets shorter.
+        cooldownLeft = cooldown / stats.fireRateMultiplier();
+
+        // The damage is fixed here, when the bullet leaves the gun: base damage x the buff chain.
+        int damage = (int) Math.round(bulletType.getBaseDamage() * stats.damageMultiplier());
+
+        // Spread the bullets evenly over spreadDegrees, centred on the aim angle.
+        double spread = Math.toRadians(spreadDegrees);
+        List<Bullet> bullets = new ArrayList<>();
+        for (int i = 0; i < bulletsPerShot; i++) {
+            double bulletAngle = angle;
+            if (bulletsPerShot > 1) {
+                bulletAngle = angle - spread / 2 + spread * i / (bulletsPerShot - 1);
+            }
+            bullets.add(new Bullet(x, y, Math.cos(bulletAngle), Math.sin(bulletAngle),
+                    damage, true, bulletType));
+        }
+        return bullets;
     }
 
     /** Counts the cooldown down. dt = seconds since the last frame. */
     public void tick(double dt) {
-        // TODO(core): cooldownLeft = max(0, cooldownLeft - dt).
-        throw new UnsupportedOperationException("TODO: Weapon.tick");
+        cooldownLeft = Math.max(0, cooldownLeft - dt);
     }
 
+    /** Adds ammo, never above maxAmmo. Does nothing for infinite ammo. */
     public void addAmmo(int amount) {
-        // TODO(core): add ammo, never above maxAmmo. Does nothing for infinite ammo.
-        throw new UnsupportedOperationException("TODO: Weapon.addAmmo");
+        if (infiniteAmmo) {
+            return;
+        }
+        ammo = Math.min(maxAmmo, ammo + amount);
     }
 
+    /** True for infinite ammo, otherwise when at least one bullet is left. */
     public boolean hasAmmo() {
-        // TODO(core): true for infinite ammo or when ammo > 0.
-        throw new UnsupportedOperationException("TODO: Weapon.hasAmmo");
+        return infiniteAmmo || ammo > 0;
     }
 
     @Override

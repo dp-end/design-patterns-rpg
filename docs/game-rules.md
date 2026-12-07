@@ -22,7 +22,7 @@ Room 5 is the boss room. Killing the boss wins the game; reaching 0 HP loses it.
 |---|---|
 | Max HP | 100 |
 | Move speed | 200 px/s |
-| Sidearm | Pistol, infinite ammo, used when the current weapon is out of ammo |
+| Sidearm | Pistol, infinite ammo. When the picked-up weapon runs out of ammo, the player drops it and goes back to the pistol (x1.0 modifiers) |
 
 ## Weapons
 
@@ -53,7 +53,7 @@ spread over.
 | boss | 240 | 8 | 6 |
 
 Bullet damage = base damage x the player's damage multiplier (weapon modifier x buffs).
-Example: Cannon with one Damage buff: 30 x 1.5 x 1.3 = 58.
+Example: Cannon with one Damage buff: 30 x 1.5 x 1.3 = 58.5, rounded to 59.
 
 ## Enemy types (Flyweight)
 

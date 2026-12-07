@@ -13,13 +13,11 @@ public class DamageBuff extends StatsDecorator {
 
     @Override
     public double damageMultiplier() {
-        // TODO(decorator): the wrapped value x MULTIPLIER.
-        throw new UnsupportedOperationException("TODO: DamageBuff.damageMultiplier");
+        return wrapped.damageMultiplier() * MULTIPLIER;
     }
 
     @Override
     public String describe() {
-        // TODO(decorator): wrapped text + " + Damage".
-        throw new UnsupportedOperationException("TODO: DamageBuff.describe");
+        return wrapped.describe() + " + Damage";
     }
 }
