@@ -18,9 +18,14 @@ public class WeaponPickup {
         this.weapon = weapon;
     }
 
+    /**
+     * True when the player's box overlaps this pickup's box. Both positions are centres,
+     * so the boxes overlap when the centres are closer than half the two sizes added together.
+     */
     public boolean isTouching(Player player) {
-        // TODO(core): true when the player's box overlaps this pickup.
-        throw new UnsupportedOperationException("TODO: WeaponPickup.isTouching");
+        double reach = (Player.SIZE + SIZE) / 2.0;
+        return Math.abs(player.getX() - x) < reach
+                && Math.abs(player.getY() - y) < reach;
     }
 
     public int getX() { return x; }
