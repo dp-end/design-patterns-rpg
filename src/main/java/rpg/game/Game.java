@@ -27,6 +27,7 @@ public class Game {
     private final Dungeon dungeon;
     private final Player player;
     private List<BuffType> buffOffer = new ArrayList<>();
+    private List<String> rewardMessages = new ArrayList<>(); // shown on the buff selection screen
     private GameScreen screen = GameScreen.PLAYING;
 
     public Game(InputHandler input) {
@@ -113,7 +114,10 @@ public class Game {
         bullets.clear();                      // no bullets carried over into the next room
         dungeon.advance();
         dungeon.currentRoom().enter(enemyRegistry, weaponRegistry);
+        // Every room starts like the first one: the spawn points are chosen for a player in the centre.
+        player.moveTo(GamePanel.WIDTH / 2.0, GamePanel.HEIGHT / 2.0);
         buffOffer = new ArrayList<>();
+        rewardMessages = new ArrayList<>();
         screen = GameScreen.PLAYING;
     }
 
@@ -163,7 +167,7 @@ public class Game {
         if (dungeon.isLastRoom()) {
             screen = GameScreen.VICTORY;
         } else {
-            rewardSystem.rollRewards(player);
+            rewardMessages = rewardSystem.rollRewards(player);
             buffOffer = rewardSystem.offerBuffs();
             screen = GameScreen.BUFF_SELECTION;
         }
@@ -173,5 +177,6 @@ public class Game {
     public Dungeon getDungeon() { return dungeon; }
     public List<Bullet> getBullets() { return Collections.unmodifiableList(bullets); }
     public List<BuffType> getBuffOffer() { return Collections.unmodifiableList(buffOffer); }
+    public List<String> getRewardMessages() { return Collections.unmodifiableList(rewardMessages); }
     public GameScreen getScreen() { return screen; }
 }
