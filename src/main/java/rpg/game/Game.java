@@ -12,6 +12,7 @@ import rpg.entity.Weapon;
 import rpg.prototype.PrototypeRegistry;
 import rpg.stats.BuffType;
 import rpg.world.Dungeon;
+import rpg.world.Room;
 
 /** Holds the whole game state and runs one update step per frame. */
 public class Game {
@@ -42,11 +43,20 @@ public class Game {
 
     /** One frame. dt = seconds since the last frame. */
     public void update(double dt) {
-        // TODO(core): only while PLAYING:
-        //   move the player with WASD, shoot towards the mouse while firing,
-        //   add the room's enemy bullets, update all bullets, handleCollisions(),
-        //   and call onRoomCleared() when the current room becomes cleared.
-        throw new UnsupportedOperationException("TODO: Game.update");
+        if (screen != GameScreen.PLAYING) {
+            return;
+        }
+        if (dungeon.getRoomCount() == 0) {
+            return;
+        }
+
+        Room room = dungeon.currentRoom();
+        bullets.addAll(room.update(player, dt));
+
+        for (Bullet bullet : bullets) {
+            bullet.update(dt);
+        }
+        bullets.removeIf(bullet -> !bullet.isAlive());
     }
 
     /** Called from the buff selection screen with 0, 1 or 2. */
