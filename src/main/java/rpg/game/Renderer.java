@@ -6,6 +6,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
+import java.util.List;
 
 import rpg.entity.Bullet;
 import rpg.entity.Enemy;
@@ -15,6 +16,7 @@ import rpg.flyweight.BulletType;
 import rpg.flyweight.BulletTypeFactory;
 import rpg.flyweight.EnemyType;
 import rpg.flyweight.EnemyTypeFactory;
+import rpg.stats.BuffType;
 import rpg.world.Dungeon;
 import rpg.world.Room;
 import rpg.world.WeaponPickup;
@@ -39,6 +41,9 @@ public class Renderer {
     private static final Color VICTORY_COLOR = new Color(102, 187, 106);
     private static final int WALL_THICKNESS = 6;
     private static final int DOOR_WIDTH = 80;
+    private static final Color OVERLAY = new Color(0, 0, 0, 170); // see-through black
+    private static final Color TITLE = new Color(240, 200, 90);
+    private static final Color REWARD = new Color(129, 199, 132);  // light green
 
     public void draw(Graphics2D g, Game game) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -58,7 +63,9 @@ public class Renderer {
         drawBullets(g, game);
         drawHud(g, game);
 
-        // TODO(decorator): when game.getScreen() == BUFF_SELECTION, draw the three buff choices.
+        if (game.getScreen() == GameScreen.BUFF_SELECTION) {
+            drawBuffSelection(g, game);
+        }
         if (game.getScreen() == GameScreen.GAME_OVER) {
             drawEndBanner(g, "GAME OVER", "You fell in the dungeon.", GAME_OVER_COLOR);
         } else if (game.getScreen() == GameScreen.VICTORY) {
@@ -147,6 +154,46 @@ public class Renderer {
             g.setColor(type.getColor());
             g.fillOval(left, top, radius * 2, radius * 2);
         }
+    }
+
+    /** Decorator demo: the three buffs offered after a room is cleared, over the dimmed room. */
+    private void drawBuffSelection(Graphics2D g, Game game) {
+        Font oldFont = g.getFont();
+
+        g.setColor(OVERLAY);
+        g.fillRect(0, 0, GamePanel.WIDTH, GamePanel.HEIGHT);
+
+        g.setFont(oldFont.deriveFont(Font.BOLD, 28f));
+        g.setColor(TITLE);
+        drawCenteredText(g, "Room cleared! Choose a buff", 200);
+
+        // The heal and ammo rewards given for this room, e.g. "Rewards: +20 HP, +7 ammo".
+        List<String> rewards = game.getRewardMessages();
+        if (!rewards.isEmpty()) {
+            g.setFont(oldFont.deriveFont(Font.PLAIN, 18f));
+            g.setColor(REWARD);
+            drawCenteredText(g, "Rewards: " + String.join(", ", rewards), 235);
+        }
+
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 22f));
+        g.setColor(Color.WHITE);
+        List<BuffType> offer = game.getBuffOffer();
+        for (int i = 0; i < offer.size(); i++) {
+            drawCenteredText(g, (i + 1) + ")  " + offer.get(i).getLabel(), 270 + i * 45);
+        }
+
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 16f));
+        g.setColor(Color.LIGHT_GRAY);
+        drawCenteredText(g, "Press 1, 2 or 3", 430);
+        // The current buff chain, e.g. "Base + Damage + Speed".
+        drawCenteredText(g, "Current: " + game.getPlayer().getStats().describe(), 460);
+
+        g.setFont(oldFont);
+    }
+
+    private void drawCenteredText(Graphics2D g, String text, int y) {
+        int width = g.getFontMetrics().stringWidth(text);
+        g.drawString(text, (GamePanel.WIDTH - width) / 2, y);
     }
 
     private void drawHud(Graphics2D g, Game game) {

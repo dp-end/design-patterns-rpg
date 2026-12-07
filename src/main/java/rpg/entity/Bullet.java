@@ -1,6 +1,7 @@
 package rpg.entity;
 
 import rpg.flyweight.BulletType;
+import rpg.game.GamePanel;
 
 /**
  * Flyweight pattern - client (holds the extrinsic state).
@@ -31,8 +32,16 @@ public class Bullet {
 
     /** Moves the bullet. dt = seconds since the last frame. */
     public void update(double dt) {
-        // TODO(flyweight): move by direction x type.getSpeed() x dt; kill() when it leaves the screen.
-        throw new UnsupportedOperationException("TODO: Bullet.update");
+        // The speed is shared data and comes from the Flyweight; the position is this bullet's own.
+        double step = type.getSpeed() * dt;
+        x += dx * step;
+        y += dy * step;
+
+        // Kill the bullet once it is completely outside the window.
+        int r = type.getRadius();
+        if (x < -r || x > GamePanel.WIDTH + r || y < -r || y > GamePanel.HEIGHT + r) {
+            kill();
+        }
     }
 
     public void kill() {
