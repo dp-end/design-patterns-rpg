@@ -49,24 +49,28 @@ public class Enemy implements Prototype<Enemy> {
     }
 
     public void takeDamage(int amount) {
-        // TODO(core): hp - amount, never below 0.
-        throw new UnsupportedOperationException("TODO: Enemy.takeDamage");
+        hp = Math.max(0, hp - amount);
     }
 
     public double hpRatio() {
-        // TODO(core): hp / maxHp as a number between 0 and 1.
-        throw new UnsupportedOperationException("TODO: Enemy.hpRatio");
+        return (double) hp / type.getMaxHp();
     }
 
     public double distanceTo(Player player) {
-        // TODO(core): distance between the two centres.
-        throw new UnsupportedOperationException("TODO: Enemy.distanceTo");
+        return Math.hypot(player.getX() - x, player.getY() - y);
     }
 
     /** Moves towards (targetX, targetY) at type.getSpeed(). To flee, pass a point on the far side of the player. */
     public void moveToward(double targetX, double targetY, double dt) {
-        // TODO(core): move along the direction vector.
-        throw new UnsupportedOperationException("TODO: Enemy.moveToward");
+        double dx = targetX - x;
+        double dy = targetY - y;
+        double distance = Math.hypot(dx, dy);
+        if (distance == 0) {
+            return;
+        }
+        double step = type.getSpeed() * dt;
+        x += (dx / distance) * step;
+        y += (dy / distance) * step;
     }
 
     /** Fires at the player when attackTimer allows. Returns the new bullets (may be empty). */
