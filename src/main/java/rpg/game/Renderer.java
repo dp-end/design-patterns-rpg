@@ -34,6 +34,7 @@ public class Renderer {
     private static final int DOOR_WIDTH = 80;
     private static final Color OVERLAY = new Color(0, 0, 0, 170); // see-through black
     private static final Color TITLE = new Color(240, 200, 90);
+    private static final Color REWARD = new Color(129, 199, 132);  // light green
 
     public void draw(Graphics2D g, Game game) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -152,6 +153,14 @@ public class Renderer {
         g.setFont(oldFont.deriveFont(Font.BOLD, 28f));
         g.setColor(TITLE);
         drawCenteredText(g, "Room cleared! Choose a buff", 200);
+
+        // The heal and ammo rewards given for this room, e.g. "Rewards: +20 HP, +7 ammo".
+        List<String> rewards = game.getRewardMessages();
+        if (!rewards.isEmpty()) {
+            g.setFont(oldFont.deriveFont(Font.PLAIN, 18f));
+            g.setColor(REWARD);
+            drawCenteredText(g, "Rewards: " + String.join(", ", rewards), 235);
+        }
 
         g.setFont(oldFont.deriveFont(Font.PLAIN, 22f));
         g.setColor(Color.WHITE);

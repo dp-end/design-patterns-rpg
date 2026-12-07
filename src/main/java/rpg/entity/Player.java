@@ -51,6 +51,12 @@ public class Player {
         y = Math.max(half, Math.min(GamePanel.HEIGHT - half, y));
     }
 
+    /** Puts the player at (x, y), for example back in the centre when a new room starts. */
+    public void moveTo(double x, double y) {
+        this.x = x;
+        this.y = y;
+    }
+
     /** Picks up a new weapon. Buffs stay because only the innermost object changes. */
     public void equip(Weapon weapon) {
         // Only the innermost object changes; stats (the buff chain) is not touched.

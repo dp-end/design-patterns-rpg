@@ -14,6 +14,7 @@ import rpg.prototype.PrototypeRegistry;
 import rpg.stats.BuffType;
 import rpg.world.Dungeon;
 import rpg.world.Room;
+import rpg.world.WeaponPickup;
 
 /** Holds the whole game state and runs one update step per frame. */
 public class Game {
@@ -26,6 +27,7 @@ public class Game {
     private final Dungeon dungeon;
     private final Player player;
     private List<BuffType> buffOffer = new ArrayList<>();
+    private List<String> rewardMessages = new ArrayList<>(); // shown on the buff selection screen
     private GameScreen screen = GameScreen.PLAYING;
 
     public Game(InputHandler input) {
@@ -93,7 +95,14 @@ public class Game {
         for (Bullet bullet : bullets) {
             bullet.update(dt);
         }
-        bullets.removeIf(bullet -> !bullet.isAlive());
+        handleCollisions();
+
+        if (!room.getEnemies().isEmpty() && room.getEnemies().stream().allMatch(Enemy::isDead)) {
+            room.update(player, 0);
+        }
+        if (screen == GameScreen.PLAYING && room.isCleared()) {
+            onRoomCleared();
+        }
     }
 
     /** Called from the buff selection screen with 0, 1 or 2. */
@@ -105,26 +114,69 @@ public class Game {
         bullets.clear();                      // no bullets carried over into the next room
         dungeon.advance();
         dungeon.currentRoom().enter(enemyRegistry, weaponRegistry);
+        // Every room starts like the first one: the spawn points are chosen for a player in the centre.
+        player.moveTo(GamePanel.WIDTH / 2.0, GamePanel.HEIGHT / 2.0);
         buffOffer = new ArrayList<>();
+        rewardMessages = new ArrayList<>();
         screen = GameScreen.PLAYING;
     }
 
     private void handleCollisions() {
-        // TODO(core): player bullets vs enemies, enemy bullets vs player, enemy contact vs player,
-        //   player vs weapon pickup (player.equip + room.removeWeaponPickup()).
-        //   Remove dead bullets. GAME_OVER when the player is dead.
-        throw new UnsupportedOperationException("TODO: Game.handleCollisions");
+        Room room = dungeon.currentRoom();
+
+        for (Bullet bullet : bullets) {
+            if (!bullet.isAlive()) {
+                continue;
+            }
+            if (bullet.isFromPlayer()) {
+                for (Enemy enemy : room.getEnemies()) {
+                    if (enemy.isDead()) {
+                        continue;
+                    }
+                    double hitDistance = bullet.getType().getRadius() + enemy.getType().getSize() / 2.0;
+                    double dist = Math.hypot(bullet.getX() - enemy.getX(), bullet.getY() - enemy.getY());
+                    if (dist < hitDistance) {
+                        enemy.takeDamage(bullet.getDamage());
+                        bullet.kill();
+                        break;
+                    }
+                }
+            } else {
+                double hitDistance = bullet.getType().getRadius() + Player.SIZE / 2.0;
+                double dist = Math.hypot(bullet.getX() - player.getX(), bullet.getY() - player.getY());
+                if (dist < hitDistance) {
+                    player.takeDamage(bullet.getDamage());
+                    bullet.kill();
+                }
+            }
+        }
+        bullets.removeIf(bullet -> !bullet.isAlive());
+
+        WeaponPickup pickup = room.getWeaponPickup();
+        if (pickup != null && pickup.isTouching(player)) {
+            player.equip(pickup.getWeapon());
+            room.removeWeaponPickup();
+        }
+
+        if (player.isDead()) {
+            screen = GameScreen.GAME_OVER;
+        }
     }
 
     private void onRoomCleared() {
-        // TODO(core): after the boss room -> VICTORY. Otherwise rewardSystem.rollRewards(player),
-        //   buffOffer = rewardSystem.offerBuffs(), screen = BUFF_SELECTION.
-        throw new UnsupportedOperationException("TODO: Game.onRoomCleared");
+        if (dungeon.isLastRoom()) {
+            screen = GameScreen.VICTORY;
+        } else {
+            rewardMessages = rewardSystem.rollRewards(player);
+            buffOffer = rewardSystem.offerBuffs();
+            screen = GameScreen.BUFF_SELECTION;
+        }
     }
 
     public Player getPlayer() { return player; }
     public Dungeon getDungeon() { return dungeon; }
     public List<Bullet> getBullets() { return Collections.unmodifiableList(bullets); }
     public List<BuffType> getBuffOffer() { return Collections.unmodifiableList(buffOffer); }
+    public List<String> getRewardMessages() { return Collections.unmodifiableList(rewardMessages); }
     public GameScreen getScreen() { return screen; }
 }
