@@ -33,9 +33,13 @@ public class Game {
         ContentLoader.registerEnemies(enemyRegistry);
         ContentLoader.registerWeapons(weaponRegistry);
         this.dungeon = ContentLoader.buildDungeon();
-        // TODO(core): sidearm = weaponRegistry.create("pistol") once PrototypeRegistry works,
-        //   then call dungeon.currentRoom().enter(enemyRegistry, weaponRegistry).
-        this.player = new Player(GamePanel.WIDTH / 2.0, GamePanel.HEIGHT / 2.0, null);
+
+        // The player's pistol is a copy of the "pistol" template, like every other weapon.
+        Weapon sidearm = weaponRegistry.create("pistol");
+        this.player = new Player(GamePanel.WIDTH / 2.0, GamePanel.HEIGHT / 2.0, sidearm);
+
+        // Spawn the enemies and the weapon of the first room.
+        dungeon.currentRoom().enter(enemyRegistry, weaponRegistry);
     }
 
     /** One frame. dt = seconds since the last frame. */
