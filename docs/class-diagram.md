@@ -1,6 +1,6 @@
 # Class diagram
 
-Overall structure of the game: 38 classes in 7 packages. Each design pattern has its own package
+Overall structure of the game: 37 classes in 7 packages. Each design pattern has its own package
 (`flyweight`, `prototype`, `stats` for Decorator, `ai` for State).
 
 GitHub draws the diagram below. To export it as PNG or SVG for the report, paste the code into
@@ -17,7 +17,8 @@ namespace game {
     -game: Game
     -renderer: Renderer
     -input: InputHandler
-    +run()
+    +start()
+    -tick()
     #paintComponent(g)
   }
   class Game {
@@ -233,7 +234,6 @@ namespace ai {
     +update(enemy, player, dt)
     +name() String
   }
-  class IdleState
   class ChaseState
   class AttackState
   class FleeState
@@ -278,7 +278,6 @@ Prototype <|.. Weapon
 PrototypeRegistry o-- Prototype : stores
 Enemy --> EnemyType : shared
 Enemy --> EnemyState : current
-EnemyState <|.. IdleState
 EnemyState <|.. ChaseState
 EnemyState <|.. AttackState
 EnemyState <|.. FleeState
