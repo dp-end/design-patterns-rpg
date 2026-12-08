@@ -290,6 +290,10 @@ public class Renderer {
         g.setColor(Color.LIGHT_GRAY);
         drawCenteredBannerLine(g, subtitle, GamePanel.HEIGHT / 2 + 25);
 
+        g.setFont(oldFont.deriveFont(Font.BOLD, 16f));
+        g.setColor(Color.WHITE);
+        drawCenteredBannerLine(g, "Press R to play again", GamePanel.HEIGHT / 2 + 65);
+
         g.setFont(oldFont);
     }
 

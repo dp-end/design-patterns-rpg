@@ -3,6 +3,7 @@ package rpg.game;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
@@ -21,7 +22,7 @@ public class GamePanel extends JPanel {
     private static final int FRAME_MS = 16;
 
     private final InputHandler input;
-    private final Game game;
+    private Game game; // replaced by a new Game when the player restarts
     private final Renderer renderer;
     private final Timer timer;
     private long lastTime;
@@ -51,6 +52,9 @@ public class GamePanel extends JPanel {
         double dt = (now - lastTime) / 1_000_000_000.0;
         lastTime = now;
 
+        if (game.isOver() && input.isDown(KeyEvent.VK_R)) {
+            game = new Game(input); // a fresh dungeon, starting again from room 1
+        }
         game.update(dt);
         repaint();
     }
