@@ -12,15 +12,16 @@ import java.util.TreeMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import rpg.ai.BossPhaseOneState;
-import rpg.ai.IdleState;
 import rpg.entity.Enemy;
 import rpg.entity.Weapon;
 import rpg.prototype.PrototypeRegistry;
 import rpg.world.Dungeon;
 import rpg.world.Room;
 
-/** Tests for the templates and rooms built by ContentLoader, against docs/game-rules.md. */
+/**
+ * Tests for the templates and rooms built by ContentLoader, against docs/game-rules.md.
+ * The enemies' start states are checked in EnemyStateTest.
+ */
 class ContentLoaderTest {
 
     private PrototypeRegistry<Enemy> enemies;
@@ -34,14 +35,6 @@ class ContentLoaderTest {
         ContentLoader.registerEnemies(enemies);
         ContentLoader.registerWeapons(weapons);
         dungeon = ContentLoader.buildDungeon();
-    }
-
-    @Test
-    void normalEnemiesStartIdleAndTheBossStartsInPhaseOne() {
-        assertTrue(enemies.create("grunt").getState() instanceof IdleState);
-        assertTrue(enemies.create("shooter").getState() instanceof IdleState);
-        assertTrue(enemies.create("brute").getState() instanceof IdleState);
-        assertTrue(enemies.create("warden").getState() instanceof BossPhaseOneState);
     }
 
     @Test
