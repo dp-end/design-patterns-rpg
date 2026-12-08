@@ -179,4 +179,9 @@ public class Game {
     public List<BuffType> getBuffOffer() { return Collections.unmodifiableList(buffOffer); }
     public List<String> getRewardMessages() { return Collections.unmodifiableList(rewardMessages); }
     public GameScreen getScreen() { return screen; }
+
+    /** True on the GAME_OVER and VICTORY screens, where the player can restart with R. */
+    public boolean isOver() {
+        return screen == GameScreen.GAME_OVER || screen == GameScreen.VICTORY;
+    }
 }
