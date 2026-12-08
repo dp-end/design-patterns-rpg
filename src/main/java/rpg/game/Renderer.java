@@ -256,6 +256,9 @@ public class Renderer {
         g.setColor(Color.WHITE);
         g.drawString(roomText, GamePanel.WIDTH - roomTextWidth - 22, 29);
 
+        // Controls, in the free space of the top bar between the HP/weapon box and the room box.
+        drawControlsHint(g, oldFont, 12 + topLeftWidth, GamePanel.WIDTH - roomTextWidth - 32);
+
         g.setFont(oldFont.deriveFont(Font.PLAIN, 12f));
         String buffsText = "Buffs: " + player.getStats().describe();
         int buffsWidth = g.getFontMetrics().stringWidth(buffsText);
@@ -274,6 +277,26 @@ public class Renderer {
         g.drawString(flyweightText, GamePanel.WIDTH - fwWidth - 21, GamePanel.HEIGHT - 17);
 
         g.setFont(oldFont);
+    }
+
+    /**
+     * A small reminder of the controls, centred in the gap between left and right
+     * (the inner edges of the two top HUD boxes). Skipped if the gap is too narrow.
+     */
+    private void drawControlsHint(Graphics2D g, Font baseFont, int left, int right) {
+        String text = "WASD: move   Mouse: aim   Hold left click: shoot";
+        g.setFont(baseFont.deriveFont(Font.PLAIN, 11f));
+        int textWidth = g.getFontMetrics().stringWidth(text);
+        int boxWidth = textWidth + 18;
+        int gap = 10;
+        if (boxWidth > right - left - 2 * gap) {
+            return;
+        }
+        int boxX = left + (right - left - boxWidth) / 2;
+        g.setColor(HUD_BG);
+        g.fillRoundRect(boxX, 13, boxWidth, 22, 6, 6);
+        g.setColor(Color.LIGHT_GRAY);
+        g.drawString(text, boxX + 9, 28);
     }
 
     private void drawEndBanner(Graphics2D g, String title, String subtitle, Color titleColor) {
