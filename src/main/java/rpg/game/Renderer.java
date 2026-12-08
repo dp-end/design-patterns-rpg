@@ -43,6 +43,7 @@ public class Renderer {
     private static final int DOOR_WIDTH = 80;
     private static final Color OVERLAY = new Color(0, 0, 0, 170); // see-through black
     private static final Color TITLE = new Color(240, 200, 90);
+    private static final Color TITLE_SCREEN_BG = new Color(18, 18, 24);
     private static final Color REWARD = new Color(129, 199, 132);  // light green
 
     public void draw(Graphics2D g, Game game) {
@@ -63,6 +64,9 @@ public class Renderer {
         drawBullets(g, game);
         drawHud(g, game);
 
+        if (game.getScreen() == GameScreen.TITLE) {
+            drawTitleScreen(g);
+        }
         if (game.getScreen() == GameScreen.BUFF_SELECTION) {
             drawBuffSelection(g, game);
         }
@@ -318,6 +322,41 @@ public class Renderer {
         g.setFont(oldFont.deriveFont(Font.BOLD, 16f));
         g.setColor(Color.WHITE);
         drawCenteredBannerLine(g, "Press R to play again", GamePanel.HEIGHT / 2 + 65);
+
+        g.setFont(oldFont);
+    }
+
+    /** The start screen: the game's name, the goal and the controls, on a plain background. */
+    private void drawTitleScreen(Graphics2D g) {
+        Font oldFont = g.getFont();
+
+        g.setColor(TITLE_SCREEN_BG);
+        g.fillRect(0, 0, GamePanel.WIDTH, GamePanel.HEIGHT);
+
+        g.setFont(oldFont.deriveFont(Font.BOLD, 44f));
+        g.setColor(TITLE);
+        drawCenteredBannerLine(g, "DESIGN PATTERNS RPG", 190);
+
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 18f));
+        g.setColor(Color.LIGHT_GRAY);
+        drawCenteredBannerLine(g, "Clear the five rooms and defeat the Warden.", 235);
+
+        String[] controls = {
+            "WASD: move",
+            "Mouse: aim, hold left click: shoot",
+            "Walk over a weapon to pick it up",
+            "1, 2, 3: choose a buff after a room",
+            "P: pause",
+        };
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 16f));
+        g.setColor(Color.WHITE);
+        for (int i = 0; i < controls.length; i++) {
+            drawCenteredBannerLine(g, controls[i], 300 + i * 28);
+        }
+
+        g.setFont(oldFont.deriveFont(Font.BOLD, 20f));
+        g.setColor(TITLE);
+        drawCenteredBannerLine(g, "Press ENTER to start", 480);
 
         g.setFont(oldFont);
     }
