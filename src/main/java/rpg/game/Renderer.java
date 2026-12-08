@@ -70,6 +70,8 @@ public class Renderer {
             drawEndBanner(g, "GAME OVER", "You fell in the dungeon.", GAME_OVER_COLOR);
         } else if (game.getScreen() == GameScreen.VICTORY) {
             drawEndBanner(g, "VICTORY!", "All rooms cleared - the Warden is defeated!", VICTORY_COLOR);
+        } else if (game.isPaused()) {
+            drawPauseBanner(g);
         }
     }
 
@@ -284,7 +286,7 @@ public class Renderer {
      * (the inner edges of the two top HUD boxes). Skipped if the gap is too narrow.
      */
     private void drawControlsHint(Graphics2D g, Font baseFont, int left, int right) {
-        String text = "WASD: move   Mouse: aim   Hold left click: shoot";
+        String text = "WASD: move   Mouse: aim   Hold left click: shoot   P: pause";
         g.setFont(baseFont.deriveFont(Font.PLAIN, 11f));
         int textWidth = g.getFontMetrics().stringWidth(text);
         int boxWidth = textWidth + 18;
@@ -316,6 +318,23 @@ public class Renderer {
         g.setFont(oldFont.deriveFont(Font.BOLD, 16f));
         g.setColor(Color.WHITE);
         drawCenteredBannerLine(g, "Press R to play again", GamePanel.HEIGHT / 2 + 65);
+
+        g.setFont(oldFont);
+    }
+
+    private void drawPauseBanner(Graphics2D g) {
+        Font oldFont = g.getFont();
+
+        g.setColor(END_SCREEN_OVERLAY);
+        g.fillRect(0, 0, GamePanel.WIDTH, GamePanel.HEIGHT);
+
+        g.setFont(oldFont.deriveFont(Font.BOLD, 44f));
+        g.setColor(Color.WHITE);
+        drawCenteredBannerLine(g, "PAUSED", GamePanel.HEIGHT / 2 - 15);
+
+        g.setFont(oldFont.deriveFont(Font.PLAIN, 18f));
+        g.setColor(Color.LIGHT_GRAY);
+        drawCenteredBannerLine(g, "Press P to continue", GamePanel.HEIGHT / 2 + 25);
 
         g.setFont(oldFont);
     }
