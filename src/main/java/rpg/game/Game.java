@@ -57,6 +57,12 @@ public class Game {
             return; // nothing moves until P is pressed again
         }
 
+        if (screen == GameScreen.TITLE) {
+            if (input.isDown(KeyEvent.VK_ENTER) || input.isDown(KeyEvent.VK_SPACE)) {
+                screen = GameScreen.PLAYING;
+            }
+            return;
+        }
         if (screen == GameScreen.BUFF_SELECTION) {
             if (input.isDown(KeyEvent.VK_1)) {
                 chooseBuff(0);
@@ -191,6 +197,11 @@ public class Game {
     public List<String> getRewardMessages() { return Collections.unmodifiableList(rewardMessages); }
     public GameScreen getScreen() { return screen; }
     public boolean isPaused() { return paused; }
+
+    /** Shows the start screen first; Enter or Space starts the game. Used when the window opens. */
+    public void showTitleScreen() {
+        screen = GameScreen.TITLE;
+    }
 
     /** True on the GAME_OVER and VICTORY screens, where the player can restart with R. */
     public boolean isOver() {
