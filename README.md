@@ -4,10 +4,9 @@ CSE351 Design Patterns term project (option 8: single-player strategy or RPG gam
 
 A top-down action RPG in Java Swing. The player clears five rooms in order, finds a new weapon in
 each room, chooses a buff after every cleared room and fights a boss in the last room.
-Graphics are simple coloured shapes for now.
+Graphics are simple coloured shapes.
 
-> Status: project skeleton. Classes and method signatures are in place; the logic is marked
-> with `TODO(...)` comments.
+> Status: complete and playable from the first room to the boss.
 
 ## Design patterns
 
@@ -17,6 +16,30 @@ Graphics are simple coloured shapes for now.
 | Prototype | `rpg.prototype` | Cloning enemy and weapon templates when a room is entered |
 | Decorator | `rpg.stats` | Buffs that wrap the character's stats |
 | State | `rpg.ai` | Enemy behaviour and boss phases |
+
+### Pattern mapping
+
+For each pattern: the problem it solves in this game, its participant roles and the classes that
+play them. Each pattern's document explains the design, shows a sequence diagram and discusses the
+trade-offs.
+
+| Pattern | Problem it solves | Role | Class(es) |
+|---|---|---|---|
+| [Flyweight](docs/patterns/flyweight.md) | Many enemies and bullets of a few kinds would each repeat the same data (HP, speed, colour, damage) | Flyweight | `EnemyType`, `BulletType` |
+| | | FlyweightFactory | `EnemyTypeFactory`, `BulletTypeFactory` |
+| | | Client | `Enemy`, `Bullet` |
+| [Prototype](docs/patterns/prototype.md) | Every room needs fresh, independent enemies and a new weapon without repeating their setup code | Prototype | `Prototype<T>` |
+| | | ConcretePrototype | `Enemy`, `Weapon` |
+| | | Registry | `PrototypeRegistry<T>` |
+| | | Client | `ContentLoader` (registers templates), `Room`, `Game` (create copies) |
+| [Decorator](docs/patterns/decorator.md) | Buffs stack on the player's stats in any combination and must stay when the weapon changes | Component | `Stats` |
+| | | ConcreteComponent | `CharacterStats` |
+| | | Decorator | `StatsDecorator` |
+| | | ConcreteDecorator | `DamageBuff`, `SpeedBuff`, `VitalityBuff`, `RapidFireBuff` |
+| | | Client | `Player` |
+| [State](docs/patterns/state.md) | An enemy's behaviour depends on its situation (chasing, attacking, fleeing, boss phases) and changes over time | Context | `Enemy` |
+| | | State | `EnemyState` |
+| | | ConcreteState | `ChaseState`, `AttackState`, `FleeState`, `BossPhaseOneState`, `BossPhaseTwoState`, `BossEnragedState` |
 
 - Game rules and starting values: [docs/game-rules.md](docs/game-rules.md)
 - Class diagram: [docs/class-diagram.md](docs/class-diagram.md)
@@ -49,18 +72,9 @@ src/main/java/rpg/
   flyweight/   EnemyType, BulletType and their factories
   prototype/   Prototype interface and PrototypeRegistry
   stats/       Stats, CharacterStats, StatsDecorator, the four buffs, BuffType
-  ai/          EnemyState and its seven states
+  ai/          EnemyState and its six states
 src/test/java/rpg/   Unit tests
-docs/                Game rules and UML
-```
-
-## Finding the work left
-
-Each TODO is tagged with its area: `TODO(flyweight)`, `TODO(prototype)`, `TODO(decorator)`,
-`TODO(state)` or `TODO(core)`.
-
-```bash
-grep -rn "TODO(" src
+docs/                Game rules, class diagram and one document per pattern (docs/patterns/)
 ```
 
 ## Workflow
@@ -77,8 +91,19 @@ Make sure `mvn package` succeeds before opening a pull request.
 
 ## Team
 
-To be filled in.
+| Member | GitHub | Part |
+|---|---|---|
+| Habib Vural | [@dp-end](https://github.com/dp-end) | Decorator (`rpg.stats`), player, weapon firing, rewards, buff selection screen; repository owner and reviewer |
+| Elif Buse Çınar | [@elifbusecinar](https://github.com/elifbusecinar) | Flyweight (`rpg.flyweight`) and Prototype (`rpg.prototype`), room content (`ContentLoader`, `Room.enter`), game start |
+| Alperen İnaç | [@Alperen-Inac](https://github.com/Alperen-Inac) | State (`rpg.ai`), enemy behaviour, game loop, collisions and drawing |
 
 ## AI tool usage
 
-To be filled in: which AI tools were used and for what (required by the assignment).
+As the assignment allows, AI tools were used as support. Every member reviewed the code in their
+part and can explain it.
+
+| Member | Tool | Used for |
+|---|---|---|
+| Elif Buse Çınar | Claude Code (Anthropic) |
+| Habib Vural | To be filled in | To be filled in |
+| Alperen İnaç | To be filled in | To be filled in |
