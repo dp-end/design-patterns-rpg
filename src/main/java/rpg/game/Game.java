@@ -29,6 +29,8 @@ public class Game {
     private List<BuffType> buffOffer = new ArrayList<>();
     private List<String> rewardMessages = new ArrayList<>(); // shown on the buff selection screen
     private GameScreen screen = GameScreen.PLAYING;
+    private boolean paused;
+    private boolean pauseKeyWasDown; // P toggles once per press, not every frame it is held
 
     public Game(InputHandler input) {
         this.input = input;
@@ -46,6 +48,15 @@ public class Game {
 
     /** One frame. dt = seconds since the last frame. */
     public void update(double dt) {
+        boolean pauseKeyDown = input.isDown(KeyEvent.VK_P);
+        if (pauseKeyDown && !pauseKeyWasDown && screen == GameScreen.PLAYING) {
+            paused = !paused;
+        }
+        pauseKeyWasDown = pauseKeyDown;
+        if (paused) {
+            return; // nothing moves until P is pressed again
+        }
+
         if (screen == GameScreen.BUFF_SELECTION) {
             if (input.isDown(KeyEvent.VK_1)) {
                 chooseBuff(0);
@@ -179,6 +190,7 @@ public class Game {
     public List<BuffType> getBuffOffer() { return Collections.unmodifiableList(buffOffer); }
     public List<String> getRewardMessages() { return Collections.unmodifiableList(rewardMessages); }
     public GameScreen getScreen() { return screen; }
+    public boolean isPaused() { return paused; }
 
     /** True on the GAME_OVER and VICTORY screens, where the player can restart with R. */
     public boolean isOver() {
