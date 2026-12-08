@@ -104,6 +104,6 @@ part and can explain it.
 
 | Member | Tool | Used for |
 |---|---|---|
-| Elif Buse Çınar | Claude Code (Anthropic) | Writing the Flyweight and Prototype code and room content from the task list, the unit tests for them, first drafts of `docs/patterns/flyweight.md` and `prototype.md`, pull request descriptions, and preparing the video presentation |
+| Elif Buse Çınar | Claude Code (Anthropic) |
 | Habib Vural | To be filled in | To be filled in |
 | Alperen İnaç | To be filled in | To be filled in |
