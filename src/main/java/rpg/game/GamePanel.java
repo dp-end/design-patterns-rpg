@@ -35,6 +35,7 @@ public class GamePanel extends JPanel {
         addMouseListener(input);
         addMouseMotionListener(input);
         game = new Game(input);
+        game.showTitleScreen(); // only when the window opens; R after a game goes straight back in
         renderer = new Renderer();
         timer = new Timer(FRAME_MS, e -> tick());
     }
